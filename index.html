@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pokédex Binder</title>
+<style>
+:root{--op:70%;--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d4d2c8;--reg:#d6e8ff;--mega:#ffe0d2;--za:#eadcff;--form:#d8f3dc;--pat:#fdf0b8;--xf:#ffd9e6;--got:#8fdc9f;--gotbd:#1e8e3e;--acc:#2f5fd0;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#171716;--fg:#ecebe5;--mut:#a09f97;--card:#23231f;--bd:#3d3c36;--reg:#1d3350;--mega:#4a2a1c;--za:#38294f;--form:#1f4029;--pat:#4a4220;--xf:#4a2634;--got:#1f6b35;--gotbd:#5fd17c;--acc:#7fa6ff;--bad:#ff7b6b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0}h3{margin:0 0 8px;font-size:15px}
+.mut{color:var(--mut);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:14px}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+input[type=checkbox]{width:18px;height:18px;padding:0}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--bd)}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:12px}.top>div{flex:1}
+.logo{width:72px;height:72px;object-fit:contain}
+.bgrid{display:flex;flex-direction:column;gap:8px}
+.bc{background:color-mix(in srgb,var(--card) var(--op),transparent);text-align:left;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;padding:15px 12px 17px;width:100%}
+.bc .nm{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .meta{font-size:12px;color:var(--mut);white-space:nowrap}
+.bc.empty{border-style:dashed;color:var(--mut)}
+.bc .plus{font-size:22px;line-height:1;width:22px;text-align:center}
+.bc i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.nav h2{flex:1;text-align:center;background:var(--card);border-radius:8px;padding:6px}
+.stat{font-size:13px}.stat b{font-size:15px}.bad{color:var(--bad)}
+.slotb.cur{border-color:var(--acc);font-weight:700;box-shadow:0 0 0 2px var(--acc)}
+.hero{text-align:center;padding:26px 16px 20px;position:relative;border-top:6px solid #e53935;margin-bottom:14px}
+.hero .logo{width:140px;height:140px;display:block;margin:0 auto 8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.hero h1{font-size:34px;line-height:1.1;letter-spacing:-.5px;font-weight:800}
+.hero .sub{color:var(--mut);margin:8px auto 0;max-width:280px;font-size:14px}
+.hero #gear{position:absolute;top:12px;right:12px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.slotb{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px 12px;line-height:1.15}
+.slotb .sn{font-size:20px;font-weight:700}.slotb .sc{font-size:12px;color:var(--mut)}
+.slotb i{position:absolute;left:0;bottom:0;height:5px;background:var(--gotbd)}
+.grid{display:grid;gap:6px}
+.cell{border:1px solid var(--bd);border-radius:8px;padding:5px 6px;min-height:74px;background:color-mix(in srgb,var(--card) var(--op),transparent);cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.cell.reg{background:color-mix(in srgb,var(--reg) var(--op),transparent)}.cell.mega{background:color-mix(in srgb,var(--mega) var(--op),transparent)}.cell.za{background:color-mix(in srgb,var(--za) var(--op),transparent)}.cell.form{background:color-mix(in srgb,var(--form) var(--op),transparent)}.cell.pat{background:color-mix(in srgb,var(--pat) var(--op),transparent)}.cell.arc,.cell.sil,.cell.gen,.cell.oge{background:color-mix(in srgb,var(--xf) var(--op),transparent)}
+.cell.got{background:color-mix(in srgb,var(--got) var(--op),transparent)!important;border-color:var(--gotbd)}
+.cell.got::after{content:"✓";position:absolute;right:6px;bottom:2px;font-size:18px;color:var(--gotbd);font-weight:700}
+.cell .n,.cell .nm{position:relative;z-index:1}
+.cell .n{font-size:11px;color:var(--mut);display:flex;justify-content:space-between}
+.cell .nm{font-weight:600;font-size:13px;line-height:1.2;word-break:break-word}
+.cell img.pk{position:absolute;right:2px;bottom:2px;width:54px;height:54px;object-fit:contain;opacity:.6;pointer-events:none}
+.cell.empty{opacity:.55;cursor:default;border-style:dashed}
+.cell.over{outline:2px dashed var(--bad)}.cell.hl{outline:3px solid var(--acc)}
+.res{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:210px;overflow-y:auto}
+.res button{text-align:left;border:0;background:transparent}.res button:hover{background:var(--bg)}
+.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin-top:8px}
+.ov button{padding:3px 0;font-size:12px;position:relative;overflow:hidden}
+.ov button i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}
+.ov button.cur{border-color:var(--acc);font-weight:700}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.gens{display:flex;flex-wrap:wrap;gap:6px}.gens button{min-width:42px}.gens button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.gens button:disabled{opacity:.4;cursor:not-allowed}
+.fsum{list-style:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--fg);background:var(--card)}
+.fsum:hover{border-color:var(--acc)}
+.fsum::-webkit-details-marker{display:none}
+.fsum::after{content:"▾";font-size:12px;transition:transform .15s}
+details[open]>.fsum::after{transform:rotate(180deg)}
+.box{width:100%;max-width:400px;margin:0;max-height:92vh;overflow-y:auto}
+.f{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin-bottom:8px;flex:1;font-size:13px}
+@media(max-width:560px){main{padding:8px}.cell{min-height:64px}.cell .nm{font-size:11.5px}}
+
+:root{--sheet:#ecebe4}
+@media(prefers-color-scheme:dark){:root{--sheet:#2b2b27}}
+main:has(#s-bind:not([hidden])){max-width:1400px;padding:4px}
+.binder{position:relative;margin:0 auto;max-width:min(100%,1400px,calc((100dvh - 125px)*var(--cols,4)/var(--rows,5)*.716 + 70px));padding:14px;border-radius:12px 16px 16px 12px;background:linear-gradient(90deg,#2a1214,#5b2226 7%,#6e2a2e 45%,#5b2226);box-shadow:0 20px 40px -12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1)}
+.binder::before{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(255,255,255,.28);border-radius:8px;pointer-events:none}
+.bt{position:relative;display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.bt button{padding:6px 9px}
+.bt .sp{position:static;flex:1 1 0;min-width:0;margin:0;padding:4px 6px}
+.bt .sp input{width:100%;min-width:0}
+.bt .nav{margin:0;gap:4px;flex:0 0 auto}
+.bt .nav h2{flex:none;white-space:nowrap;font-size:13px;padding:6px 8px}
+.bt .res{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.3);max-height:50vh}
+.bt .res:empty{display:none}
+.pages{position:relative;z-index:20;perspective:2200px}
+.pages::before{content:"";position:absolute;inset:3px -4px -4px 3px;background:var(--sheet);filter:brightness(.82);border-radius:3px 8px 8px 3px}
+.sheet{position:relative;display:flex;flex-direction:column;container-type:inline-size;background:var(--sheet);padding:10px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sheet .grid{gap:7px}
+.sheet .cell{min-height:0;aspect-ratio:63/88;border-radius:7px;padding:6px 6px 5px;border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 -10px 14px -10px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.2)}
+.sheet .cell::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 35%,transparent 70%,rgba(255,255,255,.12));pointer-events:none;z-index:2}
+.sheet .cell .nm{font-size:clamp(7.5px,calc(11cqw/var(--cols,4)),13px)}
+.sheet .cell .n{font-size:clamp(7px,calc(9cqw/var(--cols,4)),11px)}
+.sheet .cell img.pk{left:50%;right:auto;bottom:22%;width:78%;height:auto;aspect-ratio:1;transform:translateX(-50%);opacity:.9}
+.stgp{flex:1;background:linear-gradient(160deg,#e23b3b,#b01c1c);border:3px solid #6e1010;border-radius:12px;padding:10px;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.3)}
+.dxh{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:3px solid #6e1010}
+.dxh .lens{width:42px;height:42px;flex:none;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#bfe9ff,#2a8be8 45%,#0b3f8f);box-shadow:0 0 0 3px #6e1010,0 0 10px #4fb3ff}
+.dxh .l{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #6e1010;display:inline-block}
+.dxh .r{background:#ff5a5a}.dxh .y{background:#ffd84a}.dxh .g{background:#5ee07a}
+.dxh b{margin-left:auto;font-size:13px;letter-spacing:.06em;text-align:right;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.stgp .panel{--fg:#10301a;--mut:#3d5c45;--card:#e1f2d4;--bd:#7da58a;--bg:#cfe6c1;--bad:#b3261e;--acc:#1d4fb8;--gotbd:#1e8e3e;background:#cfe6c1;color:#10301a;border:3px solid #3a3a3a;border-radius:8px;margin:0 0 10px;box-shadow:inset 0 0 14px rgba(0,0,0,.25);font-family:ui-monospace,Menlo,Consolas,monospace}
+.leaf{position:absolute;inset:0;transform-origin:left center;backface-visibility:hidden;pointer-events:none;will-change:transform,opacity}
+.leaf::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.25))}
+.leaf.un::after{display:none}
+.leaf.fn{animation:fn .45s cubic-bezier(.4,0,.2,1) forwards}
+.leaf.fp{animation:fp .45s cubic-bezier(.8,0,.6,1) forwards}
+@keyframes fn{0%{transform:rotateY(0)}70%{opacity:1}100%{transform:rotateY(-105deg);opacity:0}}
+@keyframes fp{0%{transform:rotateY(-105deg)}100%{transform:rotateY(0)}}
+.dexshell{background:linear-gradient(160deg,#e23b3b,#b01c1c);border:4px solid #6e1010;border-radius:16px 16px 16px 40px;padding:14px;--op:100%;box-shadow:0 14px 30px -10px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.3)}
+.dexshell .dxh .lens{width:64px;height:64px}
+.dexshell #gear{margin-left:auto;background:#7a1313;color:#fff;border-color:#4a0a0a}
+.dxscreen{position:relative;overflow:hidden;background:#cfe6c1;border:3px solid #3a3a3a;border-radius:8px;padding:16px 12px;margin-bottom:12px;text-align:center;color:#10301a;font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:inset 0 0 18px rgba(0,0,0,.3)}
+.dxscreen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 2px,transparent 2px 4px);pointer-events:none}
+.dxscreen h1{font-size:28px;letter-spacing:.12em;font-weight:800}
+.dxscreen h1::after{content:"▮";margin-left:6px;animation:bl 1s steps(2) infinite}
+.dxscreen .sub{color:#3d5c45;font-size:13px;margin-top:6px}
+@keyframes bl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.dxscreen h1::after{animation:none}}
+.dexshell .bgrid{--fg:#10301a;--mut:#3d5c45;--card:#e1f2d4;--bd:#3a3a3a;--bg:#cfe6c1;--acc:#1d4fb8;counter-reset:n;font-family:ui-monospace,Menlo,Consolas,monospace}
+.dexshell .bc{border-width:2px;border-radius:8px;box-shadow:inset 0 0 10px rgba(0,0,0,.2)}
+.dexshell .bc::before{counter-increment:n;content:"No." counter(n,decimal-leading-zero);font-size:11px;color:var(--mut);flex:none}
+.sheet .cell.got{justify-content:flex-start}
+.sheet .cell .nm{margin-top:auto}
+.ic{display:flex;gap:2px;margin-top:3px;position:relative;z-index:3}
+.ic button{width:clamp(12px,calc(22cqw/var(--cols,4)),22px);aspect-ratio:1;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;font-size:clamp(7px,calc(13cqw/var(--cols,4)),12px);font-weight:700;color:#555;background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.25);opacity:.6;transition:transform .12s,opacity .12s}
+.ic button:hover{opacity:1;transform:scale(1.12)}
+.ic button.on{opacity:1;color:#fff;border-color:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ic .v-rv.on{background:linear-gradient(135deg,#4aa3ff,#7be0ff)}
+.ic .v-ho.on{background:linear-gradient(135deg,#a76bff,#ff7ad9)}
+.ic .v-ur.on{background:linear-gradient(135deg,#ffb300,#ffe46b);color:#5a3b00}
+.ic .v-sr.on{background:linear-gradient(135deg,#ff5c93,#ffa3c4)}
+.cell.pop{animation:pop .5s cubic-bezier(.3,1.5,.5,1),ring .65s ease-out}
+.cell.pop::after{animation:ck .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(.88)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(95,209,124,.8)}100%{box-shadow:0 0 0 16px rgba(95,209,124,0)}}
+@keyframes ck{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.spk{position:absolute;left:50%;top:50%;z-index:4;color:#ffd84a;font-size:11px;pointer-events:none;text-shadow:0 0 4px #fff;animation:spk .6s ease-out forwards}
+@keyframes spk{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cell.pop,.cell.pop::after,.spk{animation:none}}
+.stgp.statsmode>.panel,.stgp.statsmode>details{display:none}
+.stgp:not(.statsmode)>#stats{display:none}
+.dxt{letter-spacing:.1em;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.stgp #stats .panel{margin:0}
+.stgp #stats h3{font-size:12px;letter-spacing:.1em;margin:0 0 8px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:12px;margin-bottom:7px}
+.srow .sv{text-align:right;font-variant-numeric:tabular-nums}
+.sbar{grid-column:1/-1;height:7px;margin-top:2px;border:1px solid #3a3a3a;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden}
+.sbar i{display:block;height:100%;background:#1e8e3e;transition:width .4s}
+.stgp .big{font-size:30px;font-weight:800;letter-spacing:.04em;line-height:1.1}
+.tv{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:10px;color:#fff;margin-right:5px;vertical-align:middle;border:1px solid rgba(0,0,0,.35)}
+.tv.v-rv{background:linear-gradient(135deg,#4aa3ff,#7be0ff)}.tv.v-ho{background:linear-gradient(135deg,#a76bff,#ff7ad9)}.tv.v-ur{background:linear-gradient(135deg,#ffb300,#ffe46b);color:#5a3b00}.tv.v-sr{background:linear-gradient(135deg,#ff5c93,#ffa3c4)}
+.brow{display:flex;gap:6px;align-items:stretch}
+.brow .bc{flex:1;min-width:0;width:auto}
+.bdel{flex:none;width:46px;font-size:16px;padding:0}
+.dexshell .bdel{border-width:2px;border-radius:8px;background:#e1f2d4;color:#b3261e;border-color:#3a3a3a}
+.dexshell .bc.newb::before{content:none}
+.bc.newb{justify-content:flex-start}
+.bc.newb:disabled{opacity:.6}
+.dng{background:#b3261e;border-color:#b3261e;color:#fff}
+.ic{gap:3px}
+.ic button.cb{flex:1;min-width:0;width:auto;aspect-ratio:auto;height:clamp(15px,calc(26cqw/var(--cols,4)),24px);border-radius:6px;padding:0 3px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:clamp(7px,calc(13cqw/var(--cols,4)),12px);font-weight:700;opacity:.9;background:rgba(255,255,255,.7);color:#244}
+.ic button.cb:hover{opacity:1;transform:translateY(-1px)}
+.cb .ph{opacity:.55}
+.cb .tv{width:clamp(9px,calc(15cqw/var(--cols,4)),15px);height:clamp(9px,calc(15cqw/var(--cols,4)),15px);font-size:clamp(6px,calc(10cqw/var(--cols,4)),10px);margin:0;flex:none}
+.cb .tv+.tv{margin-left:-3px}
+.cb .lc small{font-size:.75em;opacity:.8;margin-left:1px}
+.cb-l:has(.lc){background:linear-gradient(135deg,#d6f0ff,#a9d7ff)!important}
+.cb-r:has(.tv){background:linear-gradient(135deg,#fff3c4,#ffd9a8)!important}
+.pp{position:fixed;z-index:45;width:min(260px,calc(100vw - 16px));background:#cfe6c1;border:3px solid #3a3a3a;border-radius:10px;overflow:hidden;color:#10301a;font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:ppin .22s cubic-bezier(.2,1.3,.4,1)}
+.pph{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#e23b3b,#b01c1c);color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 8px}
+.ppx{border:0;background:transparent;color:#fff;font-size:14px;padding:0 4px;line-height:1}
+.ppg{display:grid;gap:5px;padding:8px;grid-template-columns:1fr}
+.pp.l .ppg{grid-template-columns:1fr 1fr}
+.chip{display:flex;align-items:center;gap:6px;text-align:left;padding:5px 7px;font-size:11px;border:2px solid #3a3a3a;border-radius:7px;background:#e1f2d4;color:#10301a;animation:chin .25s both;animation-delay:calc(var(--i)*22ms + 70ms);transition:background .12s,color .12s,transform .1s}
+.chip b{font-size:12px;min-width:2.2em}.chip .tv{min-width:0;flex:none;margin:0}
+.chip span{line-height:1.1}
+.chip.on{background:#1e8e3e;color:#fff;border-color:#0f5a25}
+.chip:active{transform:scale(.96)}
+@keyframes ppin{from{opacity:0;transform:scale(.5)}}
+@keyframes chin{from{opacity:0;transform:translateY(6px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.pp,.chip{animation:none}}
+@media (orientation:portrait){
+.binder{display:flex;flex-direction:column;min-height:calc(100vh - 8px);min-height:calc(100dvh - 8px)}
+.pages{flex:1;display:flex;min-height:0}
+.sheet{flex:1;min-width:0}
+.sheet .grid{flex:1;min-height:0;grid-template-rows:repeat(var(--rows,5),minmax(0,1fr))}
+.sheet .cell{aspect-ratio:auto}
+}
+.pp.l{width:min(320px,calc(100vw - 16px))}
+.pp.l .ppg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip{min-width:0;white-space:normal;overflow:hidden}
+.chip b{flex:none;min-width:3em}
+.chip span{min-width:0;overflow-wrap:anywhere}
+.pages{touch-action:pan-y}
+@media(max-width:600px){.pw{display:none}.bt{gap:4px}.bt .nav{gap:3px}.bt .nav button{padding:6px 7px}.bt .nav h2{padding:6px 5px}}
+.binder{background:linear-gradient(90deg,color-mix(in srgb,var(--cv,#6e2a2e) 40%,#000),color-mix(in srgb,var(--cv,#6e2a2e) 82%,#000) 7%,var(--cv,#6e2a2e) 45%,color-mix(in srgb,var(--cv,#6e2a2e) 82%,#000))}
+#d-colors{gap:8px;align-items:center;flex-wrap:wrap}
+.cvb{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--bd);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.cvb.on{outline:3px solid var(--acc);outline-offset:2px}
+#d-colors input[type=color]{width:36px;height:30px;padding:0;border:2px solid var(--bd);border-radius:8px;background:none}
+.dexshell{display:flex;flex-direction:column;min-height:calc(100vh - 28px);min-height:calc(100dvh - 28px)}
+.brow .bc{padding-left:24px}
+
+.brow .bc i{left:10px}
+.dexshell .bc,.dexshell .bdel,.dxscreen,.stgp .panel,.pp,.chip{background-clip:padding-box}
+.sheet .cell{background-clip:padding-box!important}
+.dexshell .bc{border:0;margin:2px;width:calc(100% - 4px);background-clip:border-box;box-shadow:0 0 0 2px #3a3a3a,inset 0 0 10px rgba(0,0,0,.2)}
+.dexshell .brow .bc{width:auto}
+</style></head>
+<body><main>
+
+<section id="s-menu">
+ <div class="dexshell">
+  <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><button id="gear">⚙ Settings</button></div>
+  <div class="dxscreen"><h1>POKÉDEX BINDER</h1><div class="sub">Tap a binder to open it, or an empty slot to create one.</div></div>
+  <div class="bgrid" id="bgrid"></div>
+ </div>
+</section>
+
+<section id="s-set" hidden>
+ <div class="nav"><button class="back">← Menu</button><h2>Settings</h2><span style="width:70px"></span></div>
+ <div class="panel"><h3>Defaults for new binders</h3><div class="col" id="filters"></div>
+  <label style="margin-top:10px"><input type="checkbox" id="s-evo"><span>Group evolution lines</span></label><div class="mut" style="margin-top:8px">New binders start with these choices; change a binder's own forms in its ⚙ Binder options. Full Pokédex with these: <b id="s-tot"></b> slots.</div>
+  <div class="row" style="margin-top:8px"><button id="applyall">Apply these to all existing binders</button></div></div>
+ <div class="panel"><h3>Display</h3><div class="col">
+  <label><input type="checkbox" id="imgs"> Pokémon images (needs internet)</label>
+  </div></div>
+ <div class="panel"><h3>Backup</h3><div class="row"><button id="exp">💾 Export backup</button><button id="imp">📂 Import backup</button><input type="file" id="impfile" accept=".json,application/json" hidden><button id="applybk" hidden></button></div><div class="mut" id="bkmsg" style="margin-top:6px"></div></div>
+</section>
+
+<section id="s-bind" hidden>
+<div class="binder" id="binder">
+ <div class="bt"><button class="back" title="Back to menu">←</button>
+  <div class="panel sp"><input type="search" id="q" placeholder="🔍 Search Pokémon…"><div class="res" id="res"></div></div>
+  <div class="nav"><button id="first" title="Settings page">⏮</button><button id="prev" title="Previous page">◀</button><h2 id="ptitle"></h2><button id="next" title="Next page">▶</button><button id="last" title="Last page">⏭</button></div></div>
+ <div class="pages"><div class="sheet" id="sheet">
+  <div class="stgp" id="settings">
+   <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><b id="b-name"></b></div>
+   <div class="panel">
+    <div class="stat" style="margin-bottom:6px"><b>Save slots</b> <span class="mut">· tap one to switch</span></div>
+    <div class="slots" id="slots"></div>
+    <div class="row stat" style="margin:10px 0">Copy this slot to <select id="cpto"></select> <button id="cp">Copy</button></div>
+    <div class="row stat"><span><b id="tot">0</b> slots needed</span><span id="spare"></span><span><b id="gotc">0</b> collected</span><button id="reset">Clear this slot</button></div>
+    <div class="stat bad" id="warn" style="margin-top:4px"></div>
+    <div class="row" style="margin-top:8px"><button id="b-opt">⚙ Binder options</button><button id="b-stats">📊 Stats</button></div>
+   </div>
+   <details class="panel"><summary>All pages overview</summary><div class="ov" id="ov"></div></details>
+  <div id="stats"><div class="row" style="margin-bottom:8px;justify-content:space-between"><b class="dxt">■ TRAINER STATS</b><button id="st-back">← Back</button></div><div id="stbody"></div></div>
+  </div>
+  <div class="grid" id="grid"></div>
+ </div></div>
+</div>
+</section>
+
+<div class="dlg" id="cf" hidden style="z-index:60"><div class="panel box"><h2 id="cf-t"></h2><p id="cf-m" style="margin:8px 0 14px"></p><div class="row" id="cf-row"><button id="cf-y" class="dng">Yes</button><button id="cf-n">No</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div class="panel box">
+ <h3 id="d-title"></h3>
+ <label class="f">Name<input id="d-name" maxlength="30"></label>
+ <div class="mut" style="margin-bottom:4px">Generations in this binder</div>
+ <div class="gens" id="d-gens"></div>
+ <div class="row" style="margin:6px 0 10px"><button id="d-all">Tick all</button><button id="d-fit">Use as total</button></div>
+ <div class="mut" id="d-need" style="margin-bottom:8px"></div>
+ <details style="margin-bottom:10px"><summary class="fsum"><span>Forms to include in this binder</span></summary><div class="col" id="d-filters" style="margin-top:8px"></div></details>
+ <label style="margin-bottom:2px"><input type="checkbox" id="d-evo"><span>Group evolution lines</span></label>
+ <div class="mut" style="margin:0 0 10px 24px">Off keeps strict Pokédex order.</div>
+ <div class="mut" style="margin:6px 0 4px">Binder color</div><div class="row" id="d-colors" style="margin-bottom:10px"></div>
+ <label class="f">Total slots (pockets) in the binder<input id="d-total" type="number" min="1" max="5000"></label>
+ <div class="mut" style="margin-bottom:4px">Pockets per page</div>
+ <div class="row" style="margin-bottom:8px"><label class="f">Columns<input id="d-cols" type="number" min="1" max="10"></label><label class="f">Rows<input id="d-rows" type="number" min="1" max="10"></label></div>
+ <div class="row" style="margin-bottom:8px"><button data-l="3x3">3×3</button><button data-l="4x3">4×3</button><button data-l="4x4">4×4</button><button data-l="4x5">4×5</button></div>
+ <div class="mut" id="d-info" style="margin-bottom:10px"></div>
+ <div id="d-bk" hidden style="margin-bottom:10px;padding-top:8px;border-top:1px solid var(--bd)"><div class="mut" style="margin-bottom:6px">Backup of this binder only</div>
+  <div class="row"><button id="d-exp">💾 Export binder</button><button id="d-imp">📂 Import binder</button><button id="d-apply" hidden></button></div><div class="mut" id="d-msg" style="margin-top:6px"></div><input type="file" id="d-file" accept=".json,application/json" hidden></div>
+ <div class="row"><button class="pri" id="d-ok"></button><button id="d-cancel">Cancel</button><button id="d-del" hidden>Delete binder</button></div>
+</div></div>
+
+</main>
+<script>
+const D=`Bulbasaur,Ivysaur,Venusaur|M,Charmander,Charmeleon,Charizard|MX/MY,Squirtle,Wartortle,Blastoise|M,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill|M,Pidgey,Pidgeotto,Pidgeot|M,Rattata|A,Raticate|A,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu|A/zMX/zMY,Sandshrew|A,Sandslash|A,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable|zM,Vulpix|A,Ninetales|A,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett|A,Dugtrio|A,Meowth|A/G,Persian|A,Psyduck,Golduck,Mankey,Primeape,Growlithe|H,Arcanine|H,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam|M,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel|zM,Tentacool,Tentacruel,Geodude|A,Graveler|A,Golem|A,Ponyta|G,Rapidash|G,Slowpoke|G,Slowbro|M/G,Magnemite,Magneton,Farfetch'd|G,Doduo,Dodrio,Seel,Dewgong,Grimer|A,Muk|A,Shellder,Cloyster,Gastly,Haunter,Gengar|M,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb|H,Electrode|H,Exeggcute,Exeggutor|A,Cubone,Marowak|A,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing|G,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan|M,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie|zM,Mr. Mime|G,Scyther,Jynx,Electabuzz,Magmar,Pinsir|M,Tauros|P,Magikarp,Gyarados|M,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl|M,Snorlax,Articuno|G,Zapdos|G,Moltres|G,Dratini,Dragonair,Dragonite|zM,Mewtwo|MX/MY,Mew,
+Chikorita,Bayleef,Meganium|zM,Cyndaquil,Quilava,Typhlosion|H,Totodile,Croconaw,Feraligatr|zM,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos|M,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper|P,Quagsire,Espeon,Umbreon,Murkrow,Slowking|G,Misdreavus,Unown|F,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix|M,Snubbull,Granbull,Qwilfish|H,Scizor|M,Shuckle,Heracross|M,Sneasel|H,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola|G,Remoraid,Octillery,Delibird,Mantine,Skarmory|zM,Houndour,Houndoom|M,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar|M,Lugia,Ho-Oh,Celebi,
+Treecko,Grovyle,Sceptile|M,Torchic,Combusken,Blaziken|M,Mudkip,Marshtomp,Swampert|M,Poochyena,Mightyena,Zigzagoon|G,Linoone|G,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir|M,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye|M,Mawile|M,Aron,Lairon,Aggron|M,Meditite,Medicham|M,Electrike,Manectric|M,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo|M,Wailmer,Wailord,Numel,Camerupt|M,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria|M,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform|F,Kecleon,Shuppet,Banette|M,Duskull,Dusclops,Tropius,Chimecho|zM,Absol|M/zMZ,Wynaut,Snorunt,Glalie|M,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence|M,Beldum,Metang,Metagross|M,Regirock,Regice,Registeel,Latias|M,Latios|M,Kyogre|PR,Groudon|PR,Rayquaza|M,Jirachi,Deoxys|F,
+Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor|zM,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy|F,Wormadam|F,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim|F,Shellos|F,Gastrodon|F,Ambipom,Drifloon,Drifblim,Buneary,Lopunny|M,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp|M/zMZ,Munchlax,Riolu,Lucario|M/zMZ,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow|M,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade|M,Probopass,Dusknoir,Froslass|zM,Rotom|F,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran|zM,Regigigas,Giratina|F,Cresselia,Phione,Manaphy,Darkrai|zM,Shaymin|F,Arceus|F,
+Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar|zM,Oshawott,Dewott,Samurott|H,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill|zM,Audino|M,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede|zM,Cottonee,Whimsicott,Petilil,Lilligant|H,Basculin|F,Sandile,Krokorok,Krookodile,Darumaka|G,Darmanitan|G/F,Maractus,Dwebble,Crustle,Scraggy,Scrafty|zM,Sigilyph,Yamask|G,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua|H,Zoroark|H,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling|F,Sawsbuck|F,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross|zM,Elgyem,Beheeyem,Litwick,Lampent,Chandelure|zM,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk|G,Mienfoo,Mienshao,Druddigon,Golett,Golurk|zM,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary|H,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus|F,Thundurus|F,Reshiram,Zekrom,Landorus|F,Kyurem|F,Keldeo|F,Meloetta|F,Genesect|F,
+Chespin,Quilladin,Chesnaught|zM,Fennekin,Braixen,Delphox|zM,Froakie,Frogadier,Greninja|zM,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon|F,Litleo,Pyroar|zM,Flabébé|F,Floette|F/zM,Florges|F,Skiddo,Gogoat,Pancham,Pangoro,Furfrou|F,Espurr,Meowstic|F/zM,Honedge,Doublade,Aegislash|F,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar|zM,Binacle,Barbaracle|zM,Skrelp,Dragalge|zM,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha|zM,Dedenne,Carbink,Goomy,Sliggoo|H,Goodra|H,Klefki,Phantump,Trevenant,Pumpkaboo|F,Gourgeist|F,Bergmite,Avalugg|H,Noibat,Noivern,Xerneas,Yveltal,Zygarde|F/zM,Diancie|M,Hoopa|F,Volcanion,
+Rowlet,Dartrix,Decidueye|H,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable|zM,Oricorio|F,Cutiefly,Ribombee,Rockruff,Lycanroc|F,Wishiwashi|F,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally|F,Minior|F,Komala,Turtonator,Togedemaru,Mimikyu|F,Bruxish,Drampa|zM,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma|F,Magearna|F/zM,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora|zM,Meltan,Melmetal,
+Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity|F,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie|F,Falinks|zM,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue|F,Indeedee|F,Morpeko|F,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian|F,Zamazenta|F,Eternatus,Kubfu,Urshifu|F,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex|F,Wyrdeer,Kleavor,Ursaluna,Basculegion|F,Sneasler,Overqwil,Enamorus|F,
+Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne|F,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold|F,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly|F,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain|zM,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin|F,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora|zM,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri|F/zM,Annihilape,Clodsire,Farigiraf,Dudunsparce|F,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur|zM,Gimmighoul|F,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon|F,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos|F,Pecharunt`;
+
+const T={A:['reg',n=>'Alolan '+n,'Alolan form'],G:['reg',n=>'Galarian '+n,'Galarian form'],H:['reg',n=>'Hisuian '+n,'Hisuian form'],P:['reg',n=>'Paldean '+n,'Paldean form'],
+M:['mega',n=>'Mega '+n,'Mega'],MX:['mega',n=>'Mega '+n+' X','Mega X'],MY:['mega',n=>'Mega '+n+' Y','Mega Y'],MZ:['mega',n=>'Mega '+n+' Z','Mega Z'],PR:['mega',n=>'Primal '+n,'Primal'],
+zM:['za',n=>'Mega '+n,'Z-A Mega'],zMX:['za',n=>'Mega '+n+' X','Z-A Mega X'],zMY:['za',n=>'Mega '+n+' Y','Z-A Mega Y'],zMZ:['za',n=>'Mega '+n+' Z','Z-A Mega Z'],
+F:['form',n=>n+' – other forms','Other forms']};
+const ORD={reg:1,mega:2,za:3,form:4};
+const slug=x=>x.toLowerCase().replace(/['.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const TY='Fighting;Flying;Poison;Ground;Rock;Bug;Ghost;Steel;Fire;Water;Grass;Electric;Psychic;Ice;Dragon;Dark;Fairy';
+const FM={Castform:`Sunny;Rainy;Snowy`,Deoxys:`Attack;Defense;Speed`,Wormadam:`Sandy Cloak=sandy;Trash Cloak=trash`,Cherrim:`Sunshine`,Rotom:`Heat;Wash;Frost;Fan;Mow`,Giratina:`Origin`,Shaymin:`Sky`,Basculin:`Blue-Striped=blue-striped;White-Striped=white-striped`,Darmanitan:`Zen Mode=zen;Galarian Zen Mode=galar-zen`,Tornadus:`Therian`,Thundurus:`Therian`,Landorus:`Therian`,Enamorus:`Therian`,Kyurem:`Black;White`,Keldeo:`Resolute`,Meloetta:`Pirouette`,Aegislash:`Blade`,Meowstic:`Female`,Hoopa:`Unbound`,Oricorio:`Pom-Pom=pom-pom;Pa'u=pau;Sensu`,Lycanroc:`Midnight;Dusk`,Wishiwashi:`School`,Necrozma:`Dusk Mane=dusk;Dawn Wings=dawn;Ultra`,Magearna:`Original Color=original`,Toxtricity:`Low Key=low-key`,Eiscue:`Noice Face=noice`,Indeedee:`Female`,Morpeko:`Hangry`,Zacian:`Crowned`,Zamazenta:`Crowned`,Urshifu:`Rapid Strike=rapid-strike`,Calyrex:`Ice Rider=ice;Shadow Rider=shadow`,Basculegion:`Female`,Oinkologne:`Female`,Maushold:`Family of Three=family-of-three`,Palafin:`Hero`,Tatsugiri:`Droopy;Stretchy`,Dudunsparce:`Three-Segment=three-segment`,Gimmighoul:`Roaming`,Terapagos:`Terastal;Stellar`,Zygarde:`10% Forme=10;Complete Forme=complete`};
+const FL=`Yellow;Orange;Blue;White`,SZ=`Small;Large;Super`,SE=`Summer;Autumn;Winter`;
+const PM={Burmy:`Sandy Cloak=sandy;Trash Cloak=trash`,Shellos:`East Sea=east`,Gastrodon:`East Sea=east`,Deerling:SE,Sawsbuck:SE,Pumpkaboo:SZ,Gourgeist:SZ,Furfrou:`Heart Trim=heart;Star Trim=star;Diamond Trim=diamond;Debutante Trim=debutante;Matron Trim=matron;Dandy Trim=dandy;La Reine Trim=la-reine;Kabuki Trim=kabuki;Pharaoh Trim=pharaoh`,'Flabébé':FL,Floette:FL,Florges:FL,Alcremie:`Ruby Cream;Matcha Cream;Mint Cream;Lemon Cream;Salted Cream;Ruby Swirl;Caramel Swirl;Rainbow Swirl`,Unown:`B;C;D;E;F;G;H;I;J;K;L;M;N;O;P;Q;R;S;T;U;V;W;X;Y;Z;!=exclamation;?=question`,Vivillon:`Archipelago;Continental;Elegant;Garden;High Plains=high-plains;Icy Snow=icy-snow;Jungle;Marine;Modern;Monsoon;Ocean;Polar;River;Sandstorm;Savanna;Sun;Tundra;Fancy;Poké Ball=poke-ball`,Minior:`Orange=orange-meteor;Yellow=yellow-meteor;Green=green-meteor;Blue=blue-meteor;Indigo=indigo-meteor;Violet=violet-meteor`,Squawkabilly:`Blue=blue-plumage;Yellow=yellow-plumage;White=white-plumage`};
+const expand=t=>(t||'').split(';').filter(Boolean).map(x=>{const [lab,sl]=x.split('=');return{lab,slug:sl||slug(lab)}});
+
+const $=id=>document.getElementById(id);
+const NB=20,LS='dexbinder_v2';
+const GA=[1,2,3,4,5,6,7,8,9],GB=[0,151,251,386,493,649,721,809,905,1025];
+const CATS=[['reg','Regional forms','--reg'],['mega','Megas & Primals','--mega'],['za','Legends Z-A Megas','--za'],['form','Alternate forms (Rotom, Therian, Origin…)','--form'],['pat','Pattern & color variants (Unown, Vivillon…)','--pat'],['arc','Arceus type forms','--xf'],['sil','Silvally type forms','--xf'],['gen','Genesect Drive forms','--xf'],['oge','Ogerpon masks & Terastal forms','--xf']];
+const XM=[['form',FM,'f'],['pat',PM,'p'],['arc',{Arceus:TY},'a'],['sil',{Silvally:TY},'s'],['gen',{Genesect:`Douse Drive=douse;Shock Drive=shock;Burn Drive=burn;Chill Drive=chill`},'g'],['oge',{Ogerpon:`Wellspring Mask=wellspring-mask;Hearthflame Mask=hearthflame-mask;Cornerstone Mask=cornerstone-mask;Teal Mask (Terastal)=teal-mask-terastal;Wellspring Mask (Terastal)=wellspring-mask-terastal;Hearthflame Mask (Terastal)=hearthflame-mask-terastal;Cornerstone Mask (Terastal)=cornerstone-mask-terastal`},'o']];
+const ALL=[];let dexN=0;
+D.replace(/\n/g,'').split(',').forEach(s=>{dexN++;const [nm,fl]=s.trim().split('|');
+ ALL.push({id:''+dexN,dex:dexN,cat:'base',name:nm,tag:''});
+ if(fl)fl.split('/').filter(t=>t!=='F').map(t=>({t,d:T[t]})).sort((a,b)=>ORD[a.d[0]]-ORD[b.d[0]]).forEach(({t,d})=>ALL.push({id:dexN+'-'+t,dex:dexN,cat:d[0],name:d[1](nm),tag:d[2]}));
+ XM.forEach(([c,M,k])=>expand(M[nm]).forEach((f,i)=>ALL.push({id:dexN+'-'+k+i,dex:dexN,cat:c,name:nm+' ('+f.lab+')',tag:f.lab,slug:f.slug})))});
+
+/* ---------- state ---------- */
+const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const pad=n=>String(n).padStart(4,'0');
+function norm(x){const r={set:{on:Object.assign({reg:1,mega:1,za:1,form:1},x&&x.set&&x.set.on),img:!(x&&x.set&&x.set.img===false),cover:(x&&x.set&&/^#[0-9a-f]{6}$/i.test(x.set.cover))?x.set.cover:'#6e2a2e',evo:!!(x&&x.set&&x.set.evo)},b:[]};
+ for(let i=0;i<NB;i++){const b=x&&x.b&&x.b[i];r.b.push(b&&b.d&&b.d.length===5?{name:String(b.name||'Binder '+(i+1)),total:+b.total||1280,cols:+b.cols||4,rows:+b.rows||5,cur:Math.min(Math.max(+b.cur||0,0),4),d:b.d,gens:(Array.isArray(b.gens)&&b.gens.filter(n=>n>=1&&n<=9).length)?b.gens.filter(n=>n>=1&&n<=9):GA.slice(),on:(b.on&&typeof b.on==='object')?Object.assign({},b.on):Object.assign({},r.set.on),evo:!!b.evo,color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:r.set.cover}:null)}return r}
+const migrate=(c,S)=>({name:'My Binder',on:(c&&c.on)?Object.assign({},c.on):undefined,total:1280,cols:(c&&c.cols)||4,rows:Math.round(20/((c&&c.cols)||4)),cur:(S&&S.cur)||0,d:S&&S.d&&S.d.length===5?S.d:[{},{},{},{},{}]});
+let st;try{st=norm(JSON.parse(ls(LS)||'null'))}catch(e){st=norm(null)}
+if(!ls(LS)){try{const c=JSON.parse(ls('dexbinder_cfg')||'null'),S=JSON.parse(ls('dexbinder_slots')||'null');
+ if(c||S){if(c&&c.on)st.set.on=c.on;if(c&&c.img===false)st.set.img=false;st.b[0]=norm({b:[migrate(c,S)]}).b[0]}}catch(e){}}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let bi=0,B=null,got={},page=0,hl=null,V=[];
+ALL.forEach(s=>{s.gen=GB.findIndex((x,i)=>i>0&&s.dex<=x)});
+const EVO=[[172,25,26],[173,35,36],[174,39,40],[41,42,169],[43,44,45,182],[60,61,62,186],[79,80,199],[81,82,462],[83,865],[95,208],[111,112,464],[440,113,242],[114,465],[116,117,230],[123,212,900],[238,124],[239,125,466],[240,126,467],[439,122,866],[133,134,135,136,196,197,470,471,700],[137,233,474],[446,143],[56,57,979],[236,106,107,237],[108,463],[175,176,468],[298,183,184],[438,185],[190,424],[193,469],[194,195,980],[198,430],[200,429],[360,202],[203,981],[206,982],[207,472],[211,904],[215,461,903],[216,217,901],[220,221,473],[222,864],[234,899],[458,226],[406,315,407],[355,356,477],[433,358],[361,362,478],[280,281,282,475],[299,476],[550,902],[562,563,867],[624,625,983],[52,53,863],[263,264,862],[840,841,842,1011,1019],[884,1018]];
+const EF=new Map();EVO.forEach(f=>f.forEach(d=>EF.set(d,f)));
+const visFor=b=>{const v=ALL.filter(s=>b.gens.includes(s.gen)&&(s.cat==='base'||b.on[s.cat]));if(!b.evo)return v;
+ const bl=[];v.forEach(s=>{const l=bl[bl.length-1];if(l&&l[0].dex===s.dex)l.push(s);else bl.push([s])});
+ const bd=new Map(bl.map(k=>[k[0].dex,k])),dn=new Set(),o=[];
+ bl.forEach(k=>{const d=k[0].dex;if(dn.has(d))return;const f=EF.get(d);if(!f){o.push(...k);return}f.forEach(x=>{if(bd.has(x)){dn.add(x);o.push(...bd.get(x))}})});return o};
+const compute=()=>{V=visFor(B)};
+const genLabel=g=>{g=[...g].sort((a,b)=>a-b);if(g.length===9)return 'All gens';return g.every((x,i)=>!i||x===g[i-1]+1)?(g.length>1?`Gen ${g[0]}–${g[g.length-1]}`:`Gen ${g[0]}`):'Gen '+g.join(',')};
+
+/* ---------- sprites ---------- */
+const SP='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';let PK={};
+try{PK=JSON.parse(ls('dexbinder_pk')||'{}')}catch(e){}
+const SUF={A:'-alola',G:'-galar',H:'-hisui',P:'-paldea',M:'-mega',zM:'-mega',MX:'-mega-x',zMX:'-mega-x',MY:'-mega-y',zMY:'-mega-y',MZ:'-mega-z',zMZ:'-mega-z',PR:'-primal'};
+function fid(s){if(s.cat==='base'||!PK.b)return s.dex;if(!['reg','mega','za'].includes(s.cat))return PK.b[slug(s.name.split(' (')[0])+'-'+s.slug]||s.dex;
+ const t=s.id.split('-')[1];let bs=null;for(const k in PK.b)if(PK.b[k]===s.dex){bs=k;break}if(!bs)return s.dex;
+ const c=t==='G'&&bs==='darmanitan-standard'?'darmanitan-galar-standard':t==='P'&&bs==='tauros'?'tauros-paldea-combat-breed':bs+SUF[t];return PK.b[c]||s.dex}
+if(!PK.b){try{fetch('https://pokeapi.co/api/v2/pokemon?limit=3000').then(r=>r.json()).then(j=>{const m={};j.results.forEach(x=>{m[x.name]=+x.url.split('/').filter(Boolean).pop()});PK={b:m};try{localStorage.setItem('dexbinder_pk',JSON.stringify(PK))}catch(e){}if(!$('s-bind').hidden)renderBinder()}).catch(()=>{})}catch(e){}}
+
+/* ---------- routing ---------- */
+const go=h=>{location.hash=h};
+function route(){const p=location.hash.slice(1).split('/');
+ ['menu','set','bind'].forEach(x=>$('s-'+x).hidden=true);
+ if(p[0]==='settings'){renderSet();$('s-set').hidden=false}
+ else if(p[0]==='b'&&st.b[+p[1]]){bi=+p[1];B=st.b[bi];got=B.d[B.cur];page=-1;hl=null;$('q').value='';statsOn=false;document.querySelectorAll('.leaf').forEach(x=>x.remove());$('s-bind').hidden=false;renderBinder()}
+ else{renderMenu();$('s-menu').hidden=false}
+ scrollTo(0,0)}
+addEventListener('hashchange',route);addEventListener('resize',()=>{if(!$('s-bind').hidden&&page<0)renderBinder()});
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('menu'));
+$('gear').onclick=()=>go('settings');
+
+/* ---------- main menu ---------- */
+function askDelete(i){const b=st.b[i];if(!b)return;
+ const box=$('cf'),y=$('cf-y'),n=$('cf-n'),row=$('cf-row');let step=1;
+ const show=()=>{$('cf-t').textContent=step===1?'Delete binder?':'Are you sure?';$('cf-m').textContent=step===1?'Do you want to delete \u201c'+b.name+'\u201d?':'\u201c'+b.name+'\u201d and all progress in its 5 save slots will be permanently deleted.';row.replaceChildren(...(step===1?[y,n]:[n,y]))};
+ show();box.hidden=false;
+ n.onclick=()=>{box.hidden=true};
+ y.onclick=()=>{if(step===1){step=2;show()}else{box.hidden=true;st.b[i]=null;save();$('dlg').hidden=true;go('menu');route()}}}
+function renderMenu(){const g=$('bgrid');g.innerHTML='';const act=st.b.filter(Boolean).length;
+ st.b.forEach((b,i)=>{if(!b)return;const w=document.createElement('div'),c=document.createElement('button'),d=document.createElement('button');w.className='brow';c.className='bc';
+  const Vb=visFor(b),n=Vb.filter(s=>b.d[b.cur][s.id]).length;
+  c.innerHTML=`<span class="nm"></span><span class="meta">${genLabel(b.gens)} \u00b7 ${b.cols}\u00d7${b.rows}</span><span class="meta"><b>${n}</b> / ${Vb.length}</span><i style="width:${Math.min(100,n/Math.max(1,Vb.length)*100)}%"></i>`;c.firstChild.textContent=b.name;
+  c.style.backgroundImage='linear-gradient(90deg,'+b.color+' 0 10px,transparent 10px),linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12))';c.style.backgroundSize='100% 100%,calc(100% - 10px) 4px';c.style.backgroundPosition='0 0,10px 100%';c.style.backgroundRepeat='no-repeat';c.onclick=()=>go('b/'+i);
+  d.className='bdel';d.textContent='\ud83d\uddd1';d.title='Delete binder';d.setAttribute('aria-label','Delete '+b.name);d.onclick=()=>askDelete(i);
+  w.append(c,d);g.appendChild(w)});
+ const nb=document.createElement('button'),full=act>=NB;nb.className='bc newb'+(full?' empty':'');
+ nb.innerHTML=(full?'<span class="nm">Binder limit reached</span>':'<span class="plus">\uff0b</span><span class="nm">New binder</span>')+'<span class="meta">'+act+' / '+NB+'</span>';
+ nb.disabled=full;nb.onclick=()=>{const f=st.b.findIndex(x=>!x);if(f>=0)openDlg(f,false)};g.appendChild(nb)}
+
+/* ---------- create / edit binder dialog ---------- */
+let dI=0,dE=false,dc=0,pendB=null,dG=new Set(),dOn={};
+function dInfo(){const c=+$('d-cols').value,r=+$('d-rows').value,t=+$('d-total').value;$('d-info').textContent=c>0&&r>0&&t>0?`${c*r} pockets per page · ${Math.ceil(t/(c*r))} pages`:''}
+function openDlg(i,edit){dI=i;dE=edit;const b=edit?st.b[i]:{name:'Binder '+(i+1),total:1280,cols:4,rows:5,gens:[],on:st.set.on,evo:!!st.set.evo,color:st.set.cover};dG=new Set(b.gens);dOn=Object.assign({},b.on);
+ $('d-title').textContent=edit?'Binder options':'Create binder';$('d-ok').textContent=edit?'Save':'Create';$('d-del').hidden=!edit;$('d-del').textContent='Delete binder';dc=0;$('d-bk').hidden=!edit;$('d-apply').hidden=true;$('d-msg').textContent='';pendB=null;
+ $('d-name').value=b.name;$('d-evo').checked=!!b.evo;dCol=(b.color||st.set.cover).toLowerCase();renderCols();$('d-total').value=b.total;$('d-cols').value=b.cols;$('d-rows').value=b.rows;dInfo();renderGens();$('dlg').hidden=false}
+function renderGens(){const w=$('d-gens');w.innerHTML='';
+ GA.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.className=dG.has(n)?'on':'';b.onclick=()=>{dG.has(n)?dG.delete(n):dG.add(n);renderGens()};w.appendChild(b)});
+ const t=document.createElement('button');t.textContent='10';t.disabled=true;t.title='Gen 10 (Winds & Waves) is not released yet';w.appendChild(t);
+ $('d-all').textContent=dG.size===9?'Untick all':'Tick all';
+ renderForms();updNeed()}
+function updNeed(){const n=visFor({gens:[...dG],on:dOn}).length;$('d-need').dataset.n=n;$('d-need').textContent=dG.size?n+" slots needed with these forms (Gen 10 isn't out yet)":"Pick at least one generation (Gen 10 isn't out yet)"}
+function renderForms(){const f=$('d-filters');f.innerHTML='';
+ CATS.forEach(([k,l,v])=>{const c=ALL.filter(s=>s.cat===k&&dG.has(s.gen)).length,lb=document.createElement('label');lb.innerHTML=`<input type="checkbox"><span class="sw" style="background:var(${v})"></span><span></span>`;
+  const i=lb.firstChild;i.checked=!!dOn[k];lb.lastChild.textContent=`${l} (${c})`;i.onchange=()=>{dOn[k]=i.checked;updNeed()};f.appendChild(lb)})}
+$('d-all').onclick=()=>{dG=dG.size===9?new Set():new Set(GA);renderGens()};
+$('d-fit').onclick=()=>{const n=+$('d-need').dataset.n;if(n>0){$('d-total').value=n;dInfo()}};
+['d-total','d-cols','d-rows'].forEach(id=>$(id).oninput=dInfo);
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const [c,r]=b.dataset.l.split('x');$('d-cols').value=c;$('d-rows').value=r;dInfo()});
+const dmsg=t=>{$('d-msg').textContent=t};
+$('d-exp').onclick=()=>{const b=st.b[dI];try{dmsg('Binder '+dlFile('pokedex-binder-'+(slug(b.name)||'binder')+'.json',JSON.stringify({app:'dexbinder',v:2,binder:b}))+'.')}catch(e){dmsg('Could not export.')}};
+$('d-imp').onclick=()=>$('d-file').click();
+$('d-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const x=JSON.parse(fr.result);if(!x||x.app!=='dexbinder')throw 0;
+ if(!x.binder){dmsg('That is a full-app backup. Import it from the main menu Settings.');return}
+ if(!x.binder.d||x.binder.d.length!==5)throw 0;pendB=norm({b:[x.binder]}).b[0];$('d-apply').textContent='Replace this binder (name, size, all 5 save slots) with the backup? Click to confirm';$('d-apply').hidden=false;dmsg('')}catch(err){dmsg('That file is not a valid binder backup.')}};fr.readAsText(f)};
+$('d-apply').onclick=()=>{if(!pendB)return;st.b[dI]=pendB;pendB=null;save();$('dlg').hidden=true;B=st.b[dI];got=B.d[B.cur];page=-1;hl=null;renderBinder()};
+$('d-cancel').onclick=()=>{$('dlg').hidden=true};
+$('d-ok').onclick=()=>{const t=Math.round(+$('d-total').value),c=Math.round(+$('d-cols').value),r=Math.round(+$('d-rows').value);
+ if(!(t>=1&&t<=5000&&c>=1&&c<=10&&r>=1&&r<=10)){$('d-info').textContent='Please enter total slots (1–5000) and columns/rows (1–10).';return}
+ if(!dG.size){$('d-info').textContent='Pick at least one generation.';return}
+ const gens=[...dG].sort((a,b)=>a-b),name=$('d-name').value.trim()||'Binder '+(dI+1);
+ if(dE){Object.assign(st.b[dI],{name,total:t,cols:c,rows:r,gens,on:Object.assign({},dOn),evo:$('d-evo').checked,color:dCol});save();$('dlg').hidden=true;B=st.b[dI];page=-1;renderBinder()}
+ else{st.b[dI]={name,total:t,cols:c,rows:r,cur:0,d:[{},{},{},{},{}],gens,on:Object.assign({},dOn),evo:$('d-evo').checked,color:dCol};save();$('dlg').hidden=true;go('b/'+dI)}};
+$('d-del').onclick=()=>askDelete(dI);
+
+/* ---------- settings ---------- */
+const stot=()=>{$('s-tot').textContent=visFor({gens:GA,on:st.set.on}).length};
+function renderSet(){const f=$('filters');f.innerHTML='';const cnt={};ALL.forEach(s=>{if(s.cat!=='base')cnt[s.cat]=(cnt[s.cat]||0)+1});
+ CATS.forEach(([k,l,v])=>{const lb=document.createElement('label');lb.innerHTML=`<input type="checkbox"><span class="sw" style="background:var(${v})"></span><span></span>`;
+  const i=lb.firstChild;i.checked=!!st.set.on[k];lb.lastChild.textContent=`${l} (${cnt[k]||0})`;i.onchange=()=>{st.set.on[k]=i.checked;save();stot()};f.appendChild(lb)});
+ $('imgs').checked=st.set.img;$('s-evo').checked=!!st.set.evo;stot()}
+let ac=0;$('applyall').onclick=function(){if(!ac){this.textContent='Overwrite every binder\'s forms and ordering? Click again';ac=setTimeout(()=>{ac=0;this.textContent='Apply these to all existing binders'},3000)}else{clearTimeout(ac);ac=0;this.textContent='Apply these to all existing binders';st.b.forEach(b=>{if(b){b.on=Object.assign({},st.set.on);b.evo=!!st.set.evo}});save();msg('Forms and ordering applied to all binders.')}};
+$('imgs').onchange=()=>{st.set.img=$('imgs').checked;save()};
+$('s-evo').onchange=()=>{st.set.evo=$('s-evo').checked;save()};
+const COVERS=['#6e2a2e','#23406e','#2f5d3a','#5a3a7a','#2a2a2e','#6b4a2b','#1f6a6a','#b0507a','#9a7a1e','#5b6573'];let dCol='#6e2a2e';
+function renderCols(){const w=$('d-colors');w.innerHTML='';
+ COVERS.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='cvb'+(h===dCol.toLowerCase()?' on':'');b.style.background=h;b.title=h;b.setAttribute('aria-label','Binder color '+h);b.onclick=()=>{dCol=h;renderCols()};w.appendChild(b)});
+ const i=document.createElement('input');i.type='color';i.value=dCol;i.title='Custom color';i.oninput=()=>{dCol=i.value;w.querySelectorAll('.cvb.on').forEach(x=>x.classList.remove('on'))};w.appendChild(i)}
+const msg=t=>{$('bkmsg').textContent=t};let pend=null;
+let DL=null;try{claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function dlFile(fn,data){if(window.AndroidBridge){AndroidBridge.saveText(fn,data);return 'saved to Downloads'}
+ if(DL){DL.save({filename:fn,data}).catch(()=>{});return 'ready – confirm the save prompt'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();return 'downloaded'}
+$('exp').onclick=()=>{try{msg('Full backup '+dlFile('pokedex-binder-backup.json',JSON.stringify({app:'dexbinder',v:2,st}))+'.')}catch(e){msg('Could not save the backup.')}};
+$('imp').onclick=()=>$('impfile').click();
+$('impfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const x=JSON.parse(fr.result);if(!x||x.app!=='dexbinder')throw 0;
+ if(x.binder){msg('That is a single-binder backup. Import it from the binder\'s options (⚙ Binder).');return}
+ if(x.v===2&&x.st)pend={n:norm(x.st)};else if(x.S&&x.S.d&&x.S.d.length===5)pend={old:{c:x.cfg,S:x.S}};else throw 0;
+ $('applybk').textContent=pend.n?'Replace ALL binders and settings with this backup? Click to confirm':'Old-format backup: put it in binder slot 1 (replaces slot 1)? Click to confirm';$('applybk').hidden=false;msg('')}catch(err){msg('That file is not a valid backup.')}};fr.readAsText(f)};
+$('applybk').onclick=()=>{if(!pend)return;if(pend.n)st=pend.n;else{const c=pend.old.c;if(c&&c.on)st.set.on=c.on;st.b[0]=norm({b:[migrate(c,pend.old.S)]}).b[0]}
+ pend=null;$('applybk').hidden=true;save();renderSet();msg('Backup loaded.')};
+
+/* ---------- binder screen ---------- */
+const VT=[['rv','R','Reverse holo'],['ho','✦','Holo'],['ur','★','Ultra Rare'],['sr','◆','Illustration / Special rare']];let justGot=null;
+const LG=[['EN','English'],['JP','Japanese'],['FR','French'],['DE','German'],['IT','Italian'],['ES','Spanish'],['PT','Portuguese'],['KO','Korean'],['ZH-TW','Chinese (Traditional)'],['ZH-CN','Chinese (Simplified)'],['TH','Thai'],['ID','Indonesian'],['NL','Dutch']];
+const bits=v=>typeof v==='number'?v:0;let pop=null,swallow=false;
+function closePop(){if(pop){pop.remove();pop=null}}
+function fillBtn(b,id,k){const v=bits(got[id]);let t;
+ if(k==='r'){const on=VT.filter((_,i)=>v&(1<<i));b.innerHTML=on.length?on.map(([c,ch])=>`<b class="tv v-${c}">${ch}</b>`).join(''):'<span class="ph">\u2726</span>';t='Rarity: '+(on.length?on.map(x=>x[2]).join(', '):'tap to choose')}
+ else{const on=LG.filter((_,j)=>v&(1<<(8+j)));b.innerHTML=on.length?'<span class="lc">'+on[0][0]+(on.length>1?'<small>+'+(on.length-1)+'</small>':'')+'</span>':'<span class="ph">\ud83c\udf10</span>';t='Language: '+(on.length?on.map(x=>x[1]).join(', '):'tap to choose')}
+ b.title=t;b.setAttribute('aria-label',t)}
+function openPop(btn,id,k){closePop();const p=document.createElement('div');p.className='pp '+k;p.dataset.key=k+id;
+ p.innerHTML='<div class="pph"><span>'+(k==='r'?'RARITY':'LANGUAGE')+'</span><button class="ppx" aria-label="Close">\u2715</button></div><div class="ppg"></div>';
+ p.querySelector('.ppx').onclick=closePop;const g=p.querySelector('.ppg');
+ const items=k==='r'?VT.map(([c,ch,t],i)=>({bit:1<<i,h:`<b class="tv v-${c}">${ch}</b><span>${t}</span>`})):LG.map(([c,t],j)=>({bit:1<<(8+j),h:`<b>${c}</b><span>${t}</span>`}));
+ items.forEach((it,n)=>{const b=document.createElement('button');b.className='chip';b.style.setProperty('--i',n);b.innerHTML=it.h;
+  const sync=()=>b.classList.toggle('on',!!(bits(got[id])&it.bit));sync();
+  b.onclick=e=>{e.stopPropagation();const m=bits(got[id])^it.bit;got[id]=m||true;sync();fillBtn(btn,id,k);save()};g.appendChild(b)});
+ document.body.appendChild(p);const r=btn.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);
+ let y=r.bottom+6,up=false;if(y+h>innerHeight-8){y=Math.max(8,r.top-h-6);up=true}
+ p.style.left=x+'px';p.style.top=y+'px';p.style.transformOrigin=(r.left+r.width/2-x)+'px '+(up?'100%':'0');pop=p}
+function vIcons(id){const w=document.createElement('div');w.className='ic';
+ [['l'],['r']].forEach(([k])=>{const b=document.createElement('button');b.className='cb cb-'+k;fillBtn(b,id,k);b.onclick=e=>{e.stopPropagation();pop&&pop.dataset.key===k+id?closePop():openPop(b,id,k)};w.appendChild(b)});return w}
+document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&!e.target.closest('.cb')){closePop();swallow=true;setTimeout(()=>swallow=false,400)}});
+document.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+addEventListener('resize',closePop);addEventListener('scroll',closePop,true);
+function sparks(d){for(let i=0;i<7;i++){const s=document.createElement('i');s.className='spk';s.textContent='✦';const a=i/7*6.283+Math.random()*.5,r=26+Math.random()*16;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');d.appendChild(s)}}
+const GN=['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar & Hisui','Paldea'];let statsOn=false;
+function renderStats(){const own=V.filter(s=>got[s.id]),n=own.length,T=V.length,pc=(a,b)=>(b?Math.round(a/b*1000)/10:0)+'%',
+ bar=(a,b)=>`<div class="sbar"><i style="width:${b?a/b*100:0}%"></i></div>`,
+ row=(l,a,b)=>`<div class="srow"><span>${l}</span><span class="sv">${a}/${b} · ${pc(a,b)}</span>${bar(a,b)}</div>`,
+ has=(s,i)=>typeof got[s.id]==='number'&&!!(got[s.id]&(1<<i));
+ const types=VT.map(([k,ch,t],i)=>{const c=own.filter(s=>has(s,i)).length;return `<div class="srow"><span><b class="tv v-${k}">${ch}</b>${t}</span><span class="sv">${c}</span>${bar(c,n)}</div>`}).join('');
+ const untag=own.filter(s=>!(bits(got[s.id])&15)).length;
+ const lg=LG.map(([c,t],j)=>[c,t,own.filter(s=>bits(got[s.id])&(1<<(8+j))).length]).filter(x=>x[2]),nol=own.filter(s=>!(bits(got[s.id])>>8)).length;
+ const langP='<div class="panel"><h3>\u258c LANGUAGES</h3>'+(lg.length?lg.map(([c,t,k])=>`<div class="srow"><span><b>${c}</b> ${t}</span><span class="sv">${k}</span>${bar(k,n)}</div>`).join('')+`<div class="srow"><span>No language set</span><span class="sv">${nol}</span></div>`:'<div class="mut">No languages tagged yet</div>')+'</div>';
+ const gens=[...new Set(V.map(s=>s.gen))].sort((a,b)=>a-b).map(g=>{const l=V.filter(s=>s.gen===g);return row(`Gen ${g} · ${GN[g]}`,l.filter(s=>got[s.id]).length,l.length)}).join('');
+ const cats=[['base','Pokédex species'],...CATS.map(c=>[c[0],c[1].split(' (')[0]])].map(([k,l])=>{const x=V.filter(s=>s.cat===k);return x.length?row(l,x.filter(s=>got[s.id]).length,x.length):''}).join('');
+ $('stbody').innerHTML=`<div class="stgrid"><div class="panel"><h3>▌ COLLECTION · SLOT ${B.cur+1}</h3><div class="big">${pc(n,T)}</div><div class="mut" style="margin-bottom:4px">${n} of ${T} cards</div>${bar(n,T)}</div><div class="panel"><h3>▌ CARD TYPES</h3>${types}<div class="srow"><span>No type tagged</span><span class="sv">${untag}</span></div></div>${langP}<div class="panel"><h3>▌ BY GENERATION</h3>${gens}</div><div class="panel"><h3>▌ BY CATEGORY</h3>${cats}</div></div>`}
+function renderBinder(){closePop();compute();const cols=B.cols,PER=cols*B.rows,CAP=B.total,np=Math.max(Math.ceil(V.length/PER),Math.ceil(CAP/PER));
+ page=Math.min(Math.max(page,-1),np-1);$('binder').style.setProperty('--cols',cols);$('binder').style.setProperty('--cv',B.color);$('binder').style.setProperty('--rows',B.rows);$('b-name').textContent=B.name+' · '+genLabel(B.gens);
+ const g=$('grid');g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.innerHTML='';
+ for(let k=0;k<PER;k++){const i=page*PER+k,s=V[i],d=document.createElement('div');
+  if(!s){d.className='cell empty'+(i>=CAP?' over':'');d.innerHTML=`<div class="n"><span>#${i+1}</span></div><div class="nm">empty</div>`;g.appendChild(d);continue}
+  d.className='cell '+s.cat+(got[s.id]?' got':'')+(i>=CAP?' over':'')+(hl===s.id?' hl':'');
+  d.innerHTML=`<div class="n"><span>${s.cat==='base'?'#'+pad(s.dex):s.tag}</span><span>slot ${i+1}</span></div><div class="nm"></div>`;
+  d.querySelector('.nm').textContent=s.name;
+  if(st.set.img){const im=document.createElement('img');im.className='pk';im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';const f=fid(s);im.onerror=()=>{if(im.dataset.fb||f===s.dex)im.remove();else{im.dataset.fb=1;im.src=SP+s.dex+'.png'}};im.src=SP+f+'.png';d.appendChild(im)}
+  d.title=`Page ${page+1}, row ${Math.floor(k/cols)+1}, column ${k%cols+1}`;
+  if(got[s.id])d.insertBefore(vIcons(s.id),d.querySelector('.nm'));
+  if(justGot===s.id){d.classList.add('pop');sparks(d)}
+  d.onclick=()=>{if(got[s.id])delete got[s.id];else{got[s.id]=true;justGot=s.id}save();renderBinder()};g.appendChild(d)}
+ justGot=null;if(page>=0)statsOn=false;$('ptitle').innerHTML=page<0?'⚙ <span class="pw">Page </span>0':'<span class="pw">Page </span>'+(page+1)+' / '+np;{const z=page<0,sh=$('sheet'),S=$('settings'),G=$('grid');sh.style.minHeight='';S.style.display='none';G.style.display='';const h=sh.offsetHeight;S.style.display=z?'':'none';G.style.display=z?'none':'';if(z&&h)sh.style.minHeight=h+'px'}
+ $('settings').classList.toggle('statsmode',statsOn);if(statsOn)renderStats();
+ $('tot').textContent=V.length;slotsUI();const diff=CAP-V.length;
+ $('spare').innerHTML=diff>=0?`<b>${diff}</b> spare of ${CAP}`:`<b class="bad">${-diff} over capacity (${CAP})</b>`;
+ $('gotc').textContent=V.filter(s=>got[s.id]).length+' / '+V.length;
+ $('warn').textContent=(dexN!==1025?`Note: base species count is ${dexN} (expected 1025). `:'')+(diff<0?`Slots past #${CAP} have a red dashed outline. Turn off a form group in ⚙ Binder to fit.`:'');
+ const ov=$('ov');ov.innerHTML='';
+ for(let p=0;p<np;p++){const sl=V.slice(p*PER,p*PER+PER),done=sl.filter(s=>got[s.id]).length,b=document.createElement('button');b.textContent=p+1;if(p===page)b.className='cur';
+  b.innerHTML+=`<i style="width:${sl.length?done/sl.length*100:0}%"></i>`;b.title=sl.length?`${sl[0].name} → ${sl[sl.length-1].name}`:'empty';
+  b.onclick=()=>{flipTo(p);scrollTo(0,0)};ov.appendChild(b)}
+ search()}
+function slotsUI(){const sl=$('slots'),cp=$('cpto');sl.innerHTML='';cp.innerHTML='';
+ for(let i=0;i<5;i++){const n=V.filter(s=>B.d[i][s.id]).length,b=document.createElement('button');b.className='slotb'+(i===B.cur?' cur':'');b.innerHTML=`<span class="sn">${i+1}</span><span class="sc">${n}</span><i style="width:${V.length?n/V.length*100:0}%"></i>`;b.title='Save slot '+(i+1)+': '+n+' collected';
+  b.onclick=()=>{B.cur=i;got=B.d[i];save();renderBinder()};sl.appendChild(b);
+  if(i!==B.cur){const o=document.createElement('option');o.value=i;o.textContent='Slot '+(i+1);cp.appendChild(o)}}}
+let supp=false;
+function search(){const q=$('q').value.trim().toLowerCase(),r=$('res'),PER=B.cols*B.rows;r.innerHTML='';if(!q||supp)return;
+ V.map((s,i)=>({s,i})).filter(o=>o.s.name.toLowerCase().includes(q)||('#'+pad(o.s.dex)).includes(q)).slice(0,30).forEach(({s,i})=>{
+  const p=Math.floor(i/PER),k=i%PER,b=document.createElement('button');
+  b.textContent=`${s.cat==='base'?'#'+pad(s.dex)+' ':''}${s.name} — page ${p+1}, row ${Math.floor(k/B.cols)+1}, col ${k%B.cols+1} (slot ${i+1})`;
+  b.onclick=()=>{supp=true;flipTo(p);hl=s.id;renderBinder();$('binder').scrollIntoView({behavior:'smooth',block:'start'})};r.appendChild(b)})}
+$('q').oninput=()=>{supp=false;search()};
+$('b-opt').onclick=()=>openDlg(bi,true);$('b-stats').onclick=()=>{statsOn=true;renderBinder()};$('st-back').onclick=()=>{statsOn=false;renderBinder()};
+let zf=900,zb=1000;
+const npg=()=>{compute();const PER=B.cols*B.rows;return Math.max(Math.ceil(V.length/PER),Math.ceil(B.total/PER))};
+function flipTo(t){const o=page;t=Math.min(Math.max(t,-1),npg()-1);hl=null;if(t===o)return;
+ const dir=t>o?1:-1,sh=$('sheet');if(o>=0&&sh.offsetHeight)window.GH=sh.offsetHeight;
+ const mk=cls=>{const l=sh.cloneNode(true);l.removeAttribute('id');l.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));l.className='sheet leaf '+cls;l.style.zIndex=cls==='un'?1:cls==='fn'?--zf:++zb;if(cls!=='un'){const end=()=>l.remove();l.onanimationend=end;setTimeout(end,700)}sh.parentNode.appendChild(l);return l};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){page=t;renderBinder();return}
+ if(dir>0){mk('fn');page=t;renderBinder()}else{const u=mk('un');page=t;renderBinder();const f=mk('fp'),r=()=>u.remove();f.addEventListener('animationend',r);setTimeout(r,700)}}
+const nav=d=>flipTo(page+d);
+$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+{let sx=0,sy=0,t0=0,ok=false;const P=$('binder');
+ P.addEventListener('touchstart',e=>{ok=e.touches.length===1&&!e.target.closest('.bt,.pp,input,select,textarea');if(ok){sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now()}},{passive:true});
+ P.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<700)nav(dx<0?1:-1)},{passive:true});
+ P.addEventListener('touchcancel',()=>{ok=false},{passive:true})}
+$('first').onclick=()=>flipTo(-1);$('last').onclick=()=>flipTo(1e9);
+let rc=0;$('reset').onclick=function(){if(!rc){this.textContent='Clear slot '+(B.cur+1)+'? Click again';rc=setTimeout(()=>{rc=0;this.textContent='Clear this slot'},3000)}else{clearTimeout(rc);rc=0;this.textContent='Clear this slot';B.d[B.cur]={};got=B.d[B.cur];save();renderBinder()}};
+let cc=0;$('cp').onclick=function(){const t=+$('cpto').value;if(!cc){this.textContent='Overwrite slot '+(t+1)+'? Click again';cc=setTimeout(()=>{cc=0;this.textContent='Copy'},3000)}else{clearTimeout(cc);cc=0;this.textContent='Copy';B.d[t]=Object.assign({},got);save();renderBinder()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('s-bind').hidden||!$('dlg').hidden)return;if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)});
+route();
+</script></body></html>

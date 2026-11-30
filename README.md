@@ -4,6 +4,20 @@ A single-file web app, and an Android app, for planning and tracking a Pokémon 
 
 **Android app:** download the APK from [Releases](https://github.com/YueYaiba/pokedex-binder/releases/latest).
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/title-screen.png" alt="Title screen with the binder list" width="300"><br><sub>Title screen</sub></td>
+    <td align="center"><img src="screenshots/binder-page.png" alt="A binder page with collected cards" width="300"><br><sub>Binder page</sub></td>
+    <td align="center"><img src="screenshots/pokedex-entry.png" alt="Pokédex entry for Glaceon" width="300"><br><sub>Pokédex entry (long-press a pocket)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/card-scanner.png" alt="Card scanner with the camera frame" width="300"><br><sub>Card scanner</sub></td>
+    <td align="center" colspan="2"><img src="screenshots/settings.png" alt="Settings page" width="460"><br><sub>Settings, with offline sprites and backups</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Up to 20 binders**, each with its own name, generations, total slots, page layout (columns × rows), forms included and cover color.

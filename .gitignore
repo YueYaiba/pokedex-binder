@@ -1,0 +1,18 @@
+# Never commit signing keys or local machine settings
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Android build output
+android/build/
+android/app/build/
+android/app/release/
+android/app/debug/
+android/.gradle/
+android/.kotlin/
+android/.idea/
+*.apk
+*.aab
+*.iml
+.DS_Store

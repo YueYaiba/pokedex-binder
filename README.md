@@ -38,6 +38,16 @@ A single-file web app, and an Android app, for planning and tracking a Pokémon 
 - **GitHub Pages:** in the repository go to *Settings → Pages*, choose *Deploy from a branch*, pick `main` and `/ (root)`, and save.
 - **Android:** install the APK from [Releases](https://github.com/YueYaiba/pokedex-binder/releases/latest). The app reads cards on the phone with Google ML Kit, so scanning works offline.
 
+## Building the Android app
+
+The Android project is in the [`android/`](android) folder. It's a small WebView app that shows the same page as the website (`android/app/src/main/assets/index.html`, a copy of the root `index.html`), plus a few native helpers: camera access, saving backups to Downloads, and Google ML Kit text recognition for the scanner.
+
+1. Open the `android` folder in Android Studio and let Gradle sync.
+2. Build a test version with *Build → Build App Bundle(s) / APK(s) → Build APK(s)*, or run `gradlew assembleDebug`.
+3. For a release, use *Build → Generate Signed App Bundle / APK* with your own key. Keep the key file and passwords out of the repository.
+
+When you change `index.html`, copy it to `android/app/src/main/assets/index.html` before building the app.
+
 ## Text recognition
 
 - **Android app:** Google ML Kit text recognition (Latin, Chinese, Japanese, Korean), on the device.

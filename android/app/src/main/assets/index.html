@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pokédex Binder</title>
+<style>
+:root{--op:70%;--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d4d2c8;--reg:#d6e8ff;--mega:#ffe0d2;--za:#eadcff;--form:#d8f3dc;--pat:#fdf0b8;--xf:#ffd9e6;--got:#8fdc9f;--gotbd:#1e8e3e;--acc:#2f5fd0;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#171716;--fg:#ecebe5;--mut:#a09f97;--card:#23231f;--bd:#3d3c36;--reg:#1d3350;--mega:#4a2a1c;--za:#38294f;--form:#1f4029;--pat:#4a4220;--xf:#4a2634;--got:#1f6b35;--gotbd:#5fd17c;--acc:#7fa6ff;--bad:#ff7b6b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0}h3{margin:0 0 8px;font-size:15px}
+.mut{color:var(--mut);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:14px}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+input[type=checkbox]{width:18px;height:18px;padding:0}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--bd)}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:12px}.top>div{flex:1}
+.logo{width:72px;height:72px;object-fit:contain}
+.bgrid{display:flex;flex-direction:column;gap:8px}
+.bc{background:color-mix(in srgb,var(--card) var(--op),transparent);text-align:left;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;padding:15px 12px 17px;width:100%}
+.bc .nm{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .meta{font-size:12px;color:var(--mut);white-space:nowrap}
+.bc.empty{border-style:dashed;color:var(--mut)}
+.bc .plus{font-size:22px;line-height:1;width:22px;text-align:center}
+.bc i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.nav h2{flex:1;text-align:center;background:var(--card);border-radius:8px;padding:6px}
+.stat{font-size:13px}.stat b{font-size:15px}.bad{color:var(--bad)}
+.slotb.cur{border-color:var(--acc);font-weight:700;box-shadow:0 0 0 2px var(--acc)}
+.hero{text-align:center;padding:26px 16px 20px;position:relative;border-top:6px solid #e53935;margin-bottom:14px}
+.hero .logo{width:140px;height:140px;display:block;margin:0 auto 8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.hero h1{font-size:34px;line-height:1.1;letter-spacing:-.5px;font-weight:800}
+.hero .sub{color:var(--mut);margin:8px auto 0;max-width:280px;font-size:14px}
+.hero #gear{position:absolute;top:12px;right:12px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.slotb{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px 12px;line-height:1.15}
+.slotb .sn{font-size:20px;font-weight:700}.slotb .sc{font-size:12px;color:var(--mut)}
+.slotb i{position:absolute;left:0;bottom:0;height:5px;background:var(--gotbd)}
+.grid{display:grid;gap:6px}
+.cell{border:1px solid var(--bd);border-radius:8px;padding:5px 6px;min-height:74px;background:color-mix(in srgb,var(--card) var(--op),transparent);cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.cell.reg{background:color-mix(in srgb,var(--reg) var(--op),transparent)}.cell.mega{background:color-mix(in srgb,var(--mega) var(--op),transparent)}.cell.za{background:color-mix(in srgb,var(--za) var(--op),transparent)}.cell.form{background:color-mix(in srgb,var(--form) var(--op),transparent)}.cell.pat{background:color-mix(in srgb,var(--pat) var(--op),transparent)}.cell.arc,.cell.sil,.cell.gen,.cell.oge{background:color-mix(in srgb,var(--xf) var(--op),transparent)}
+.cell.got{background:color-mix(in srgb,var(--got) var(--op),transparent)!important;border-color:var(--gotbd)}
+.cell.got::after{content:"✓";position:absolute;right:6px;bottom:2px;font-size:18px;color:var(--gotbd);font-weight:700}
+.cell .n,.cell .nm{position:relative;z-index:1}
+.cell .n{font-size:11px;color:var(--mut);display:flex;justify-content:space-between}
+.cell .nm{font-weight:600;font-size:13px;line-height:1.2;word-break:break-word}
+.cell img.pk{position:absolute;right:2px;bottom:2px;width:54px;height:54px;object-fit:contain;opacity:.6;pointer-events:none}
+.cell.empty{opacity:.55;cursor:default;border-style:dashed}
+.cell.over{outline:2px dashed var(--bad)}.cell.hl{outline:3px solid var(--acc)}
+.res{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:210px;overflow-y:auto}
+.res button{text-align:left;border:0;background:transparent}.res button:hover{background:var(--bg)}
+.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin-top:8px}
+.ov button{padding:3px 0;font-size:12px;position:relative;overflow:hidden}
+.ov button i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}
+.ov button.cur{border-color:var(--acc);font-weight:700}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.gens{display:flex;flex-wrap:wrap;gap:6px}.gens button{min-width:42px}.gens button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.gens button:disabled{opacity:.4;cursor:not-allowed}
+.fsum{list-style:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--fg);background:var(--card)}
+.fsum:hover{border-color:var(--acc)}
+.fsum::-webkit-details-marker{display:none}
+.fsum::after{content:"▾";font-size:12px;transition:transform .15s}
+details[open]>.fsum::after{transform:rotate(180deg)}
+.box{width:100%;max-width:400px;margin:0;max-height:92vh;overflow-y:auto}
+.f{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin-bottom:8px;flex:1;font-size:13px}
+@media(max-width:560px){main{padding:8px}.cell{min-height:64px}.cell .nm{font-size:11.5px}}
+
+:root{--sheet:#ecebe4}
+@media(prefers-color-scheme:dark){:root{--sheet:#2b2b27}}
+main:has(#s-bind:not([hidden])){max-width:1400px;padding:4px}
+.binder{position:relative;margin:0 auto;max-width:min(100%,1400px,calc((100dvh - 125px)*var(--cols,4)/var(--rows,5)*.716 + 70px));padding:14px;border-radius:12px 16px 16px 12px;background:linear-gradient(90deg,#2a1214,#5b2226 7%,#6e2a2e 45%,#5b2226);box-shadow:0 20px 40px -12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1)}
+.binder::before{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(255,255,255,.28);border-radius:8px;pointer-events:none}
+.bt{position:relative;display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.bt button{padding:6px 9px}
+.bt .sp{position:static;flex:1 1 0;min-width:0;margin:0;padding:4px 6px}
+.bt .sp input{width:100%;min-width:0}
+.bt .nav{margin:0;gap:4px;flex:0 0 auto}
+.bt .nav h2{flex:none;white-space:nowrap;font-size:13px;padding:6px 8px}
+.bt .res{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.3);max-height:50vh}
+.bt .res:empty{display:none}
+.pages{position:relative;z-index:20;perspective:2200px}
+.pages::before{content:"";position:absolute;inset:3px -4px -4px 3px;background:var(--sheet);filter:brightness(.82);border-radius:3px 8px 8px 3px}
+.sheet{position:relative;display:flex;flex-direction:column;container-type:inline-size;background:var(--sheet);padding:10px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sheet .grid{gap:7px}
+.sheet .cell{min-height:0;aspect-ratio:63/88;border-radius:7px;padding:6px 6px 5px;border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 -10px 14px -10px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.2)}
+.sheet .cell::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 35%,transparent 70%,rgba(255,255,255,.12));pointer-events:none;z-index:2}
+.sheet .cell .nm{font-size:clamp(7.5px,calc(11cqw/var(--cols,4)),13px)}
+.sheet .cell .n{font-size:clamp(7px,calc(9cqw/var(--cols,4)),11px)}
+.sheet .cell img.pk{left:50%;right:auto;bottom:22%;width:78%;height:auto;aspect-ratio:1;transform:translateX(-50%);opacity:.9}
+.stgp{flex:1;background:linear-gradient(160deg,#e23b3b,#b01c1c);border:3px solid #6e1010;border-radius:12px;padding:10px;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.3)}
+.dxh{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:3px solid #6e1010}
+.dxh .lens{width:42px;height:42px;flex:none;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#bfe9ff,#2a8be8 45%,#0b3f8f);box-shadow:0 0 0 3px #6e1010,0 0 10px #4fb3ff}
+.dxh .l{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #6e1010;display:inline-block}
+.dxh .r{background:#ff5a5a}.dxh .y{background:#ffd84a}.dxh .g{background:#5ee07a}
+.dxh b{margin-left:auto;font-size:13px;letter-spacing:.06em;text-align:right;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.stgp .panel{--fg:#10301a;--mut:#3d5c45;--card:#e1f2d4;--bd:#7da58a;--bg:#cfe6c1;--bad:#b3261e;--acc:#1d4fb8;--gotbd:#1e8e3e;background:#cfe6c1;color:#10301a;border:3px solid #3a3a3a;border-radius:8px;margin:0 0 10px;box-shadow:inset 0 0 14px rgba(0,0,0,.25);font-family:ui-monospace,Menlo,Consolas,monospace}
+.leaf{position:absolute;inset:0;transform-origin:left center;backface-visibility:hidden;pointer-events:none;will-change:transform,opacity}
+.leaf::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.25))}
+.leaf.un::after{display:none}
+.leaf.fn{animation:fn .45s cubic-bezier(.4,0,.2,1) forwards}
+.leaf.fp{animation:fp .45s cubic-bezier(.8,0,.6,1) forwards}
+@keyframes fn{0%{transform:rotateY(0)}70%{opacity:1}100%{transform:rotateY(-105deg);opacity:0}}
+@keyframes fp{0%{transform:rotateY(-105deg)}100%{transform:rotateY(0)}}
+.dexshell{background:linear-gradient(160deg,#e23b3b,#b01c1c);border:4px solid #6e1010;border-radius:16px 16px 16px 40px;padding:14px;--op:100%;box-shadow:0 14px 30px -10px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.3)}
+.dexshell .dxh .lens{width:64px;height:64px}
+.dxr{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.xl{display:inline-flex;align-items:center;gap:5px;font:600 13px/1 system-ui,sans-serif;color:#fff;text-decoration:none;background:#7a1313;border:1px solid #4a0a0a;border-radius:8px;padding:6px 9px;min-height:32px}
+.xl:hover{border-color:#fff}.xl svg{width:17px;height:17px;flex:none}
+@media(max-width:420px){.xl span{display:none}.xl{padding:6px 8px}}
+.dexshell #gear{background:#7a1313;color:#fff;border-color:#4a0a0a}
+.dxscreen{position:relative;overflow:hidden;background:#cfe6c1;border:3px solid #3a3a3a;border-radius:8px;padding:16px 12px;margin-bottom:12px;text-align:center;color:#10301a;font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:inset 0 0 18px rgba(0,0,0,.3)}
+.dxscreen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 2px,transparent 2px 4px);pointer-events:none}
+.dxscreen h1{font-size:28px;letter-spacing:.12em;font-weight:800}
+.dxscreen h1::after{content:"▮";margin-left:6px;animation:bl 1s steps(2) infinite}
+.dxscreen .sub{color:#3d5c45;font-size:13px;margin-top:6px}
+@keyframes bl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.dxscreen h1::after{animation:none}}
+.dexshell .bgrid{--fg:#10301a;--mut:#3d5c45;--card:#e1f2d4;--bd:#3a3a3a;--bg:#cfe6c1;--acc:#1d4fb8;counter-reset:n;font-family:ui-monospace,Menlo,Consolas,monospace}
+.dexshell .bc{border-width:2px;border-radius:8px;box-shadow:inset 0 0 10px rgba(0,0,0,.2)}
+.dexshell .bc::before{counter-increment:n;content:"No." counter(n,decimal-leading-zero);font-size:11px;color:var(--mut);flex:none}
+.sheet .cell.got{justify-content:flex-start}
+.sheet .cell .nm{margin-top:auto}
+.ic{display:flex;gap:2px;margin-top:3px;position:relative;z-index:3}
+.ic button{width:clamp(12px,calc(22cqw/var(--cols,4)),22px);aspect-ratio:1;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;font-size:clamp(7px,calc(13cqw/var(--cols,4)),12px);font-weight:700;color:#555;background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.25);opacity:.6;transition:transform .12s,opacity .12s}
+.ic button:hover{opacity:1;transform:scale(1.12)}
+.ic button.on{opacity:1;color:#fff;border-color:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ic .v-rv.on{background:linear-gradient(135deg,#4aa3ff,#7be0ff)}
+.ic .v-ho.on{background:linear-gradient(135deg,#a76bff,#ff7ad9)}
+.ic .v-ur.on{background:linear-gradient(135deg,#ffb300,#ffe46b);color:#5a3b00}
+.ic .v-sr.on{background:linear-gradient(135deg,#ff5c93,#ffa3c4)}
+.cell.pop{animation:pop .5s cubic-bezier(.3,1.5,.5,1),ring .65s ease-out}
+.cell.pop::after{animation:ck .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(.88)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(95,209,124,.8)}100%{box-shadow:0 0 0 16px rgba(95,209,124,0)}}
+@keyframes ck{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.spk{position:absolute;left:50%;top:50%;z-index:4;color:#ffd84a;font-size:11px;pointer-events:none;text-shadow:0 0 4px #fff;animation:spk .6s ease-out forwards}
+@keyframes spk{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cell.pop,.cell.pop::after,.spk{animation:none}}
+.stgp.statsmode>.panel,.stgp.statsmode>details{display:none}
+.stgp:not(.statsmode)>#stats{display:none}
+.dxt{letter-spacing:.1em;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.stgp #stats .panel{margin:0}
+.stgp #stats h3{font-size:12px;letter-spacing:.1em;margin:0 0 8px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:12px;margin-bottom:7px}
+.srow .sv{text-align:right;font-variant-numeric:tabular-nums}
+.sbar{grid-column:1/-1;height:7px;margin-top:2px;border:1px solid #3a3a3a;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden}
+.sbar i{display:block;height:100%;background:#1e8e3e;transition:width .4s}
+.stgp .big{font-size:30px;font-weight:800;letter-spacing:.04em;line-height:1.1}
+.tv{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:10px;color:#fff;margin-right:5px;vertical-align:middle;border:1px solid rgba(0,0,0,.35)}
+.tv.v-rv{background:linear-gradient(135deg,#4aa3ff,#7be0ff)}.tv.v-ho{background:linear-gradient(135deg,#a76bff,#ff7ad9)}.tv.v-ur{background:linear-gradient(135deg,#ffb300,#ffe46b);color:#5a3b00}.tv.v-sr{background:linear-gradient(135deg,#ff5c93,#ffa3c4)}
+.brow{display:flex;gap:6px;align-items:stretch}
+.brow .bc{flex:1;min-width:0;width:auto}
+.bdel{flex:none;width:46px;font-size:16px;padding:0}
+.dexshell .bdel{border-width:2px;border-radius:8px;background:#e1f2d4;color:#b3261e;border-color:#3a3a3a}
+.dexshell .bc.newb::before{content:none}
+.bc.newb{justify-content:flex-start}
+.bc.newb:disabled{opacity:.6}
+.dng{background:#b3261e;border-color:#b3261e;color:#fff}
+.ic{gap:3px}
+.ic button.cb{flex:1;min-width:0;width:auto;aspect-ratio:auto;height:clamp(15px,calc(26cqw/var(--cols,4)),24px);border-radius:6px;padding:0 3px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:clamp(7px,calc(13cqw/var(--cols,4)),12px);font-weight:700;opacity:.9;background:rgba(255,255,255,.7);color:#244}
+.ic button.cb:hover{opacity:1;transform:translateY(-1px)}
+.cb .ph{opacity:.55}
+.cb .tv{width:clamp(9px,calc(15cqw/var(--cols,4)),15px);height:clamp(9px,calc(15cqw/var(--cols,4)),15px);font-size:clamp(6px,calc(10cqw/var(--cols,4)),10px);margin:0;flex:none}
+.cb .tv+.tv{margin-left:-3px}
+.cb .lc small{font-size:.75em;opacity:.8;margin-left:1px}
+.cb-l:has(.lc){background:linear-gradient(135deg,#d6f0ff,#a9d7ff)!important}
+.cb-r:has(.tv){background:linear-gradient(135deg,#fff3c4,#ffd9a8)!important}
+.pp{position:fixed;z-index:45;width:min(260px,calc(100vw - 16px));background:#cfe6c1;border:3px solid #3a3a3a;border-radius:10px;overflow:hidden;color:#10301a;font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:ppin .22s cubic-bezier(.2,1.3,.4,1)}
+.pph{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#e23b3b,#b01c1c);color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 8px}
+.ppx{border:0;background:transparent;color:#fff;font-size:14px;padding:0 4px;line-height:1}
+.ppg{display:grid;gap:5px;padding:8px;grid-template-columns:1fr}
+.pp.l .ppg{grid-template-columns:1fr 1fr}
+.chip{display:flex;align-items:center;gap:6px;text-align:left;padding:5px 7px;font-size:11px;border:2px solid #3a3a3a;border-radius:7px;background:#e1f2d4;color:#10301a;animation:chin .25s both;animation-delay:calc(var(--i)*22ms + 70ms);transition:background .12s,color .12s,transform .1s}
+.chip b{font-size:12px;min-width:2.2em}.chip .tv{min-width:0;flex:none;margin:0}
+.chip span{line-height:1.1}
+.chip.on{background:#1e8e3e;color:#fff;border-color:#0f5a25}
+.chip:active{transform:scale(.96)}
+@keyframes ppin{from{opacity:0;transform:scale(.5)}}
+@keyframes chin{from{opacity:0;transform:translateY(6px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.pp,.chip{animation:none}}
+@media (orientation:portrait){
+.binder{display:flex;flex-direction:column;min-height:calc(100vh - 8px);min-height:calc(100dvh - 8px)}
+.pages{flex:1;display:flex;min-height:0}
+.sheet{flex:1;min-width:0}
+.sheet .grid{flex:1;min-height:0;grid-template-rows:repeat(var(--rows,5),minmax(0,1fr))}
+.sheet .cell{aspect-ratio:auto}
+}
+.pp.l{width:min(320px,calc(100vw - 16px))}
+.pp.l .ppg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip{min-width:0;white-space:normal;overflow:hidden}
+.chip b{flex:none;min-width:3em}
+.chip span{min-width:0;overflow-wrap:anywhere}
+.pages{touch-action:pan-y}
+@media(max-width:600px){.pw{display:none}.bt{gap:4px}.bt .nav{gap:3px}.bt .nav button{padding:6px 7px}.bt .nav h2{padding:6px 5px}}
+.binder{background:linear-gradient(90deg,color-mix(in srgb,var(--cv,#6e2a2e) 40%,#000),color-mix(in srgb,var(--cv,#6e2a2e) 82%,#000) 7%,var(--cv,#6e2a2e) 45%,color-mix(in srgb,var(--cv,#6e2a2e) 82%,#000))}
+#d-colors{gap:8px;align-items:center;flex-wrap:wrap}
+.cvb{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--bd);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.cvb.on{outline:3px solid var(--acc);outline-offset:2px}
+#d-colors input[type=color]{width:36px;height:30px;padding:0;border:2px solid var(--bd);border-radius:8px;background:none}
+.dexshell{display:flex;flex-direction:column;min-height:calc(100vh - 28px);min-height:calc(100dvh - 28px)}
+.brow .bc{padding-left:24px}
+
+.brow .bc i{left:10px}
+.dexshell .bc,.dexshell .bdel,.dxscreen,.stgp .panel,.pp,.chip{background-clip:padding-box}
+.sheet .cell{background-clip:padding-box!important}
+.dexshell .bc{border:0;margin:2px;width:calc(100% - 4px);background-clip:border-box;box-shadow:0 0 0 2px #3a3a3a,inset 0 0 10px rgba(0,0,0,.2)}
+.dexshell .brow .bc{width:auto}
+/* card scanner */
+.bt #scanb{flex:none;font-size:17px;line-height:1;padding:6px 8px}
+.scan{width:100%;max-width:560px;max-height:94vh;overflow-y:auto;background:linear-gradient(160deg,#e23b3b,#b01c1c);border:4px solid #6e1010;border-radius:16px;padding:12px;color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.35)}
+.scan{text-align:left}.scan .dxh b{margin-left:auto}
+
+@media(max-width:600px){.bt #scanb{padding:6px 6px;font-size:15px}}
+#sc-x{background:#7a1313;color:#fff;border-color:#4a0a0a;padding:4px 10px}
+.cam{position:relative;margin:0 auto 10px;width:100%;aspect-ratio:3/4;max-height:62vh;border:3px solid #3a3a3a;border-radius:8px;overflow:hidden;background:#000}
+.cam video{display:block;width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;left:50%;top:50%;width:60%;height:86%;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.95);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.38);pointer-events:none}
+.guide i{position:absolute;left:0;right:0;top:4%;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;font-style:normal;color:#ffd84a;text-align:center;letter-spacing:.08em;text-shadow:0 1px 2px #000}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.cam.frozen .guide{display:none}
+.cam.frozen:not(.busy){max-height:34vh}
+.cam .sweep{display:none;position:absolute;left:0;right:0;top:0;height:3px;background:#5ee07a;box-shadow:0 0 12px 4px rgba(94,224,122,.7)}
+.cam.busy .sweep{display:block;animation:sweep 1.3s ease-in-out infinite alternate}
+.cam.busy::after{content:"SCANNING…";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font:700 12px ui-monospace,Menlo,Consolas,monospace;padding:4px 9px;border-radius:6px;letter-spacing:.1em}
+@keyframes sweep{to{top:calc(100% - 3px)}}
+@media(prefers-reduced-motion:reduce){.cam.busy .sweep{animation:none;top:50%}}
+.fld{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:12px;font-weight:700;cursor:default}
+.fld>span{color:#3d5c45}
+.cand input{font:inherit;color:#10301a;background:#f3faee;border:2px solid #3a3a3a;border-radius:7px;padding:6px 8px;width:100%}
+.cand select{width:100%;align-self:stretch}
+.alts{gap:5px}.alts button{font-size:12px;padding:4px 7px;font-weight:400}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rgrid .chip{font-weight:400}
+.cand .rd{font-size:11px}
+.pcb{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px;padding:6px 8px;border:2px dashed #3a3a3a;border-radius:7px;background:#f3faee;cursor:pointer}
+.pcb input{width:20px;height:20px;flex:none}
+.cell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cell img.cardpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+.cell.hascard .n,.cell.hascard .nm{color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+.cell.hascard .nm{background:linear-gradient(transparent,rgba(0,0,0,.6));margin:0 -6px -5px;padding:10px 6px 4px}
+.cell.hascard.got::after{z-index:3;text-shadow:0 0 4px #fff}
+.swb{position:absolute;right:3px;top:calc(50% - 12px);z-index:4;width:24px;height:24px;padding:0;border-radius:50%;font-size:12px;line-height:1;display:grid;place-items:center;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.3);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.swb:hover{transform:scale(1.1)}
+#dx-x{background:#7a1313;color:#fff;border-color:#4a0a0a;padding:4px 10px}
+.dxpic{display:flex;align-items:center;justify-content:center;height:min(44vh,420px);margin-bottom:10px;background:radial-gradient(circle at 50% 40%,#e9f7df,#b9d9a8);border:3px solid #3a3a3a;border-radius:8px;overflow:hidden}
+.dxpic img{max-width:100%;max-height:100%;object-fit:contain}
+#dx-noimg{color:#3d5c45;text-align:center;padding:20px;max-width:260px}
+.dxpic img.spr{width:min(100%,300px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.dxty{gap:6px;margin-bottom:6px}.tyb{color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.dxg{font-weight:700;margin-bottom:6px}.dxf{margin:0 0 6px;font-size:14px;line-height:1.45}.dxo{margin-top:8px;padding-top:8px;border-top:2px dashed #7da58a}
+@media(max-width:600px){#scan{padding:6px}.scan{padding:9px;max-height:98vh}}
+.sc-act{justify-content:center;margin-bottom:10px}
+.sc-act button{font-weight:700}.sc-act button:disabled{opacity:.6;cursor:wait}
+.scr{background:#cfe6c1;color:#10301a;border:3px solid #3a3a3a;border-radius:8px;padding:10px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;box-shadow:inset 0 0 14px rgba(0,0,0,.25)}
+.scr .mut{color:#3d5c45}
+#sc-st{min-height:1.35em}
+#sc-st.busy::after{content:"▮";margin-left:4px;animation:bl 1s steps(2) infinite}
+#sc-res{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#sc-res:empty{display:none}
+.cand{border:2px solid #3a3a3a;border-radius:8px;background:#e1f2d4;padding:8px;display:flex;flex-direction:column;gap:6px}
+.cand.best{border-color:#1e8e3e;box-shadow:0 0 0 2px #1e8e3e}
+.cand .cn{font-weight:800;font-size:15px}
+.cand select,.cand button{font:inherit;color:#10301a;background:#f3faee;border:2px solid #3a3a3a;border-radius:7px;padding:5px 8px}
+.cand .row{gap:6px}
+.cand .add{background:#1e8e3e;color:#fff;border-color:#0f5a25}
+.cand .add:disabled{opacity:.6;cursor:default}
+.scr details{margin-top:8px}.scr pre{white-space:pre-wrap;font-size:11px;max-height:120px;overflow:auto;margin:4px 0 0}
+</style></head>
+<body><main>
+
+<section id="s-menu">
+ <div class="dexshell">
+  <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><div class="dxr"><a class="xl" id="lk-gh" href="https://github.com/YueYaiba/pokedex-binder" target="_blank" rel="noopener" title="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>GitHub</span></a><a class="xl" id="lk-apk" href="https://github.com/YueYaiba/pokedex-binder/releases/latest" target="_blank" rel="noopener" title="Download the Android app (APK)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7.5M9 11.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Android app</span></a><button id="gear">⚙ Settings</button></div></div>
+  <div class="dxscreen"><h1>POKÉDEX BINDER</h1><div class="sub">Tap a binder to open it, or an empty slot to create one.</div></div>
+  <div class="bgrid" id="bgrid"></div>
+ </div>
+</section>
+
+<section id="s-set" hidden>
+ <div class="nav"><button class="back">← Menu</button><h2>Settings</h2><span style="width:70px"></span></div>
+ <div class="panel"><h3>Defaults for new binders</h3><div class="col" id="filters"></div>
+  <label style="margin-top:10px"><input type="checkbox" id="s-evo"><span>Group evolution lines</span></label><div class="mut" style="margin-top:8px">New binders start with these choices; change a binder's own forms in its ⚙ Binder options. Full Pokédex with these: <b id="s-tot"></b> slots.</div>
+  <div class="row" style="margin-top:8px"><button id="applyall">Apply these to all existing binders</button></div></div>
+ <div class="panel"><h3>Display</h3><div class="col">
+  <label><input type="checkbox" id="imgs"> Pokémon images</label>
+  </div></div>
+ <div class="panel"><h3>Offline sprites</h3><div class="mut" id="sp-info"></div><div class="row" style="margin-top:8px"><button id="sp-dl">⬇ Download all sprites for offline use</button></div></div>
+ <div class="panel"><h3>Backup</h3><div class="row"><button id="exp">💾 Export backup</button><button id="imp">📂 Import backup</button><input type="file" id="impfile" accept=".json,.zip,application/json,application/zip" hidden><button id="applybk" hidden></button></div><div class="mut" id="bkmsg" style="margin-top:6px"></div></div>
+</section>
+
+<section id="s-bind" hidden>
+<div class="binder" id="binder">
+ <div class="bt"><button class="back" title="Back to menu">←</button>
+  <div class="panel sp"><input type="search" id="q" placeholder="🔍 Search Pokémon…"><div class="res" id="res"></div></div>
+  <button id="scanb" title="Scan a card" aria-label="Scan a card">📷</button>
+  <div class="nav"><button id="first" title="Settings page">⏮</button><button id="prev" title="Previous page">◀</button><h2 id="ptitle"></h2><button id="next" title="Next page">▶</button><button id="last" title="Last page">⏭</button></div></div>
+ <div class="pages"><div class="sheet" id="sheet">
+  <div class="stgp" id="settings">
+   <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><b id="b-name"></b></div>
+   <div class="panel">
+    <div class="stat" style="margin-bottom:6px"><b>Save slots</b> <span class="mut">· tap one to switch</span></div>
+    <div class="slots" id="slots"></div>
+    <div class="row stat" style="margin:10px 0">Copy this slot to <select id="cpto"></select> <button id="cp">Copy</button></div>
+    <div class="row stat"><span><b id="tot">0</b> slots needed</span><span id="spare"></span><span><b id="gotc">0</b> collected</span><button id="reset">Clear this slot</button></div>
+    <div class="stat bad" id="warn" style="margin-top:4px"></div>
+    <div class="row" style="margin-top:8px"><button id="b-opt">⚙ Binder options</button><button id="b-stats">📊 Stats</button></div>
+   </div>
+   <details class="panel"><summary>All pages overview</summary><div class="ov" id="ov"></div></details>
+  <div id="stats"><div class="row" style="margin-bottom:8px;justify-content:space-between"><b class="dxt">■ TRAINER STATS</b><button id="st-back">← Back</button></div><div id="stbody"></div></div>
+  </div>
+  <div class="grid" id="grid"></div>
+ </div></div>
+</div>
+</section>
+
+<div class="dlg" id="ch" hidden style="z-index:61"><div class="panel box"><h2 id="ch-t"></h2><p id="ch-m" style="margin:8px 0 14px"></p><div class="row" id="ch-row"></div></div></div>
+<div class="dlg" id="cf" hidden style="z-index:60"><div class="panel box"><h2 id="cf-t"></h2><p id="cf-m" style="margin:8px 0 14px"></p><div class="row" id="cf-row"><button id="cf-y" class="dng">Yes</button><button id="cf-n">No</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div class="panel box">
+ <h3 id="d-title"></h3>
+ <label class="f">Name<input id="d-name" maxlength="30"></label>
+ <div class="mut" style="margin-bottom:4px">Generations in this binder</div>
+ <div class="gens" id="d-gens"></div>
+ <div class="row" style="margin:6px 0 10px"><button id="d-all">Tick all</button><button id="d-fit">Use as total</button></div>
+ <div class="mut" id="d-need" style="margin-bottom:8px"></div>
+ <details style="margin-bottom:10px"><summary class="fsum"><span>Forms to include in this binder</span></summary><div class="col" id="d-filters" style="margin-top:8px"></div></details>
+ <label style="margin-bottom:2px"><input type="checkbox" id="d-evo"><span>Group evolution lines</span></label>
+ <div class="mut" style="margin:0 0 10px 24px">Off keeps strict Pokédex order.</div>
+ <div class="mut" style="margin:6px 0 4px">Binder color</div><div class="row" id="d-colors" style="margin-bottom:10px"></div>
+ <label class="f">Total slots (pockets) in the binder<input id="d-total" type="number" min="1" max="5000"></label>
+ <div class="mut" style="margin-bottom:4px">Pockets per page</div>
+ <div class="row" style="margin-bottom:8px"><label class="f">Columns<input id="d-cols" type="number" min="1" max="10"></label><label class="f">Rows<input id="d-rows" type="number" min="1" max="10"></label></div>
+ <div class="row" style="margin-bottom:8px"><button data-l="3x3">3×3</button><button data-l="4x3">4×3</button><button data-l="4x4">4×4</button><button data-l="4x5">4×5</button></div>
+ <div class="mut" id="d-info" style="margin-bottom:10px"></div>
+ <div id="d-bk" hidden style="margin-bottom:10px;padding-top:8px;border-top:1px solid var(--bd)"><div class="mut" style="margin-bottom:6px">Backup of this binder only</div>
+  <div class="row"><button id="d-exp">💾 Export binder</button><button id="d-imp">📂 Import binder</button><button id="d-apply" hidden></button></div><div class="mut" id="d-msg" style="margin-top:6px"></div><input type="file" id="d-file" accept=".json,.zip,application/json,application/zip" hidden></div>
+ <div class="row"><button class="pri" id="d-ok"></button><button id="d-cancel">Cancel</button><button id="d-del" hidden>Delete binder</button></div>
+</div></div>
+<div class="dlg" id="scan" hidden><div class="scan" role="dialog" aria-label="Card scanner">
+ <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><b>CARD SCANNER</b><button id="sc-x" aria-label="Close scanner">✕</button></div>
+ <div class="cam" id="sc-cam" hidden><video id="sc-v" playsinline muted autoplay></video><canvas id="sc-still" hidden></canvas><div class="guide" id="sc-g"><i>▲ name at the top</i></div><div class="sweep"></div></div>
+ <div class="row sc-act"><button class="pri" id="sc-snap" hidden>📸 Scan card</button><button id="sc-photo">🖼 Photo / image</button><input type="file" id="sc-file" accept="image/*" hidden></div>
+ <div class="scr"><div id="sc-st"></div><div id="sc-res"></div><datalist id="sc-dl"></datalist><details id="sc-raw" hidden><summary>What the scanner read</summary><pre id="sc-txt"></pre></details></div>
+</div></div>
+
+<div class="dlg" id="dex" hidden><div class="scan dexv" role="dialog" aria-label="Pokédex entry">
+ <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><b id="dx-t"></b><button id="dx-x" aria-label="Close">✕</button></div>
+ <div class="dxpic"><img id="dx-img" alt=""><div class="mut" id="dx-noimg" hidden>Sprite not available offline yet. Use ⚙ Settings → Download all sprites while online.</div></div>
+ <div class="row sc-act" id="dx-sw" hidden></div>
+ <div class="scr"><div id="dx-info"></div><div class="mut dxo" id="dx-own"></div></div>
+</div></div>
+
+</main>
+<script>
+const D=`Bulbasaur,Ivysaur,Venusaur|M,Charmander,Charmeleon,Charizard|MX/MY,Squirtle,Wartortle,Blastoise|M,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill|M,Pidgey,Pidgeotto,Pidgeot|M,Rattata|A,Raticate|A,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu|A/zMX/zMY,Sandshrew|A,Sandslash|A,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable|zM,Vulpix|A,Ninetales|A,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett|A,Dugtrio|A,Meowth|A/G,Persian|A,Psyduck,Golduck,Mankey,Primeape,Growlithe|H,Arcanine|H,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam|M,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel|zM,Tentacool,Tentacruel,Geodude|A,Graveler|A,Golem|A,Ponyta|G,Rapidash|G,Slowpoke|G,Slowbro|M/G,Magnemite,Magneton,Farfetch'd|G,Doduo,Dodrio,Seel,Dewgong,Grimer|A,Muk|A,Shellder,Cloyster,Gastly,Haunter,Gengar|M,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb|H,Electrode|H,Exeggcute,Exeggutor|A,Cubone,Marowak|A,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing|G,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan|M,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie|zM,Mr. Mime|G,Scyther,Jynx,Electabuzz,Magmar,Pinsir|M,Tauros|P,Magikarp,Gyarados|M,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl|M,Snorlax,Articuno|G,Zapdos|G,Moltres|G,Dratini,Dragonair,Dragonite|zM,Mewtwo|MX/MY,Mew,
+Chikorita,Bayleef,Meganium|zM,Cyndaquil,Quilava,Typhlosion|H,Totodile,Croconaw,Feraligatr|zM,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos|M,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper|P,Quagsire,Espeon,Umbreon,Murkrow,Slowking|G,Misdreavus,Unown|F,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix|M,Snubbull,Granbull,Qwilfish|H,Scizor|M,Shuckle,Heracross|M,Sneasel|H,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola|G,Remoraid,Octillery,Delibird,Mantine,Skarmory|zM,Houndour,Houndoom|M,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar|M,Lugia,Ho-Oh,Celebi,
+Treecko,Grovyle,Sceptile|M,Torchic,Combusken,Blaziken|M,Mudkip,Marshtomp,Swampert|M,Poochyena,Mightyena,Zigzagoon|G,Linoone|G,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir|M,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye|M,Mawile|M,Aron,Lairon,Aggron|M,Meditite,Medicham|M,Electrike,Manectric|M,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo|M,Wailmer,Wailord,Numel,Camerupt|M,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria|M,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform|F,Kecleon,Shuppet,Banette|M,Duskull,Dusclops,Tropius,Chimecho|zM,Absol|M/zMZ,Wynaut,Snorunt,Glalie|M,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence|M,Beldum,Metang,Metagross|M,Regirock,Regice,Registeel,Latias|M,Latios|M,Kyogre|PR,Groudon|PR,Rayquaza|M,Jirachi,Deoxys|F,
+Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor|zM,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy|F,Wormadam|F,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim|F,Shellos|F,Gastrodon|F,Ambipom,Drifloon,Drifblim,Buneary,Lopunny|M,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp|M/zMZ,Munchlax,Riolu,Lucario|M/zMZ,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow|M,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade|M,Probopass,Dusknoir,Froslass|zM,Rotom|F,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran|zM,Regigigas,Giratina|F,Cresselia,Phione,Manaphy,Darkrai|zM,Shaymin|F,Arceus|F,
+Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar|zM,Oshawott,Dewott,Samurott|H,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill|zM,Audino|M,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede|zM,Cottonee,Whimsicott,Petilil,Lilligant|H,Basculin|F,Sandile,Krokorok,Krookodile,Darumaka|G,Darmanitan|G/F,Maractus,Dwebble,Crustle,Scraggy,Scrafty|zM,Sigilyph,Yamask|G,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua|H,Zoroark|H,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling|F,Sawsbuck|F,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross|zM,Elgyem,Beheeyem,Litwick,Lampent,Chandelure|zM,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk|G,Mienfoo,Mienshao,Druddigon,Golett,Golurk|zM,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary|H,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus|F,Thundurus|F,Reshiram,Zekrom,Landorus|F,Kyurem|F,Keldeo|F,Meloetta|F,Genesect|F,
+Chespin,Quilladin,Chesnaught|zM,Fennekin,Braixen,Delphox|zM,Froakie,Frogadier,Greninja|zM,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon|F,Litleo,Pyroar|zM,Flabébé|F,Floette|F/zM,Florges|F,Skiddo,Gogoat,Pancham,Pangoro,Furfrou|F,Espurr,Meowstic|F/zM,Honedge,Doublade,Aegislash|F,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar|zM,Binacle,Barbaracle|zM,Skrelp,Dragalge|zM,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha|zM,Dedenne,Carbink,Goomy,Sliggoo|H,Goodra|H,Klefki,Phantump,Trevenant,Pumpkaboo|F,Gourgeist|F,Bergmite,Avalugg|H,Noibat,Noivern,Xerneas,Yveltal,Zygarde|F/zM,Diancie|M,Hoopa|F,Volcanion,
+Rowlet,Dartrix,Decidueye|H,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable|zM,Oricorio|F,Cutiefly,Ribombee,Rockruff,Lycanroc|F,Wishiwashi|F,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally|F,Minior|F,Komala,Turtonator,Togedemaru,Mimikyu|F,Bruxish,Drampa|zM,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma|F,Magearna|F/zM,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora|zM,Meltan,Melmetal,
+Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity|F,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie|F,Falinks|zM,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue|F,Indeedee|F,Morpeko|F,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian|F,Zamazenta|F,Eternatus,Kubfu,Urshifu|F,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex|F,Wyrdeer,Kleavor,Ursaluna,Basculegion|F,Sneasler,Overqwil,Enamorus|F,
+Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne|F,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold|F,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly|F,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain|zM,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin|F,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora|zM,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri|F/zM,Annihilape,Clodsire,Farigiraf,Dudunsparce|F,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur|zM,Gimmighoul|F,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon|F,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos|F,Pecharunt`;
+
+const T={A:['reg',n=>'Alolan '+n,'Alolan form'],G:['reg',n=>'Galarian '+n,'Galarian form'],H:['reg',n=>'Hisuian '+n,'Hisuian form'],P:['reg',n=>'Paldean '+n,'Paldean form'],
+M:['mega',n=>'Mega '+n,'Mega'],MX:['mega',n=>'Mega '+n+' X','Mega X'],MY:['mega',n=>'Mega '+n+' Y','Mega Y'],MZ:['mega',n=>'Mega '+n+' Z','Mega Z'],PR:['mega',n=>'Primal '+n,'Primal'],
+zM:['za',n=>'Mega '+n,'Z-A Mega'],zMX:['za',n=>'Mega '+n+' X','Z-A Mega X'],zMY:['za',n=>'Mega '+n+' Y','Z-A Mega Y'],zMZ:['za',n=>'Mega '+n+' Z','Z-A Mega Z'],
+F:['form',n=>n+' – other forms','Other forms']};
+const ORD={reg:1,mega:2,za:3,form:4};
+const slug=x=>x.toLowerCase().replace(/['.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const TY='Fighting;Flying;Poison;Ground;Rock;Bug;Ghost;Steel;Fire;Water;Grass;Electric;Psychic;Ice;Dragon;Dark;Fairy';
+const FM={Castform:`Sunny;Rainy;Snowy`,Deoxys:`Attack;Defense;Speed`,Wormadam:`Sandy Cloak=sandy;Trash Cloak=trash`,Cherrim:`Sunshine`,Rotom:`Heat;Wash;Frost;Fan;Mow`,Giratina:`Origin`,Shaymin:`Sky`,Basculin:`Blue-Striped=blue-striped;White-Striped=white-striped`,Darmanitan:`Zen Mode=zen;Galarian Zen Mode=galar-zen`,Tornadus:`Therian`,Thundurus:`Therian`,Landorus:`Therian`,Enamorus:`Therian`,Kyurem:`Black;White`,Keldeo:`Resolute`,Meloetta:`Pirouette`,Aegislash:`Blade`,Meowstic:`Female`,Hoopa:`Unbound`,Oricorio:`Pom-Pom=pom-pom;Pa'u=pau;Sensu`,Lycanroc:`Midnight;Dusk`,Wishiwashi:`School`,Necrozma:`Dusk Mane=dusk;Dawn Wings=dawn;Ultra`,Magearna:`Original Color=original`,Toxtricity:`Low Key=low-key`,Eiscue:`Noice Face=noice`,Indeedee:`Female`,Morpeko:`Hangry`,Zacian:`Crowned`,Zamazenta:`Crowned`,Urshifu:`Rapid Strike=rapid-strike`,Calyrex:`Ice Rider=ice;Shadow Rider=shadow`,Basculegion:`Female`,Oinkologne:`Female`,Maushold:`Family of Three=family-of-three`,Palafin:`Hero`,Tatsugiri:`Droopy;Stretchy`,Dudunsparce:`Three-Segment=three-segment`,Gimmighoul:`Roaming`,Terapagos:`Terastal;Stellar`,Zygarde:`10% Forme=10;Complete Forme=complete`};
+const FL=`Yellow;Orange;Blue;White`,SZ=`Small;Large;Super`,SE=`Summer;Autumn;Winter`;
+const PM={Burmy:`Sandy Cloak=sandy;Trash Cloak=trash`,Shellos:`East Sea=east`,Gastrodon:`East Sea=east`,Deerling:SE,Sawsbuck:SE,Pumpkaboo:SZ,Gourgeist:SZ,Furfrou:`Heart Trim=heart;Star Trim=star;Diamond Trim=diamond;Debutante Trim=debutante;Matron Trim=matron;Dandy Trim=dandy;La Reine Trim=la-reine;Kabuki Trim=kabuki;Pharaoh Trim=pharaoh`,'Flabébé':FL,Floette:FL,Florges:FL,Alcremie:`Ruby Cream;Matcha Cream;Mint Cream;Lemon Cream;Salted Cream;Ruby Swirl;Caramel Swirl;Rainbow Swirl`,Unown:`B;C;D;E;F;G;H;I;J;K;L;M;N;O;P;Q;R;S;T;U;V;W;X;Y;Z;!=exclamation;?=question`,Vivillon:`Archipelago;Continental;Elegant;Garden;High Plains=high-plains;Icy Snow=icy-snow;Jungle;Marine;Modern;Monsoon;Ocean;Polar;River;Sandstorm;Savanna;Sun;Tundra;Fancy;Poké Ball=poke-ball`,Minior:`Orange=orange-meteor;Yellow=yellow-meteor;Green=green-meteor;Blue=blue-meteor;Indigo=indigo-meteor;Violet=violet-meteor`,Squawkabilly:`Blue=blue-plumage;Yellow=yellow-plumage;White=white-plumage`};
+const expand=t=>(t||'').split(';').filter(Boolean).map(x=>{const [lab,sl]=x.split('=');return{lab,slug:sl||slug(lab)}});
+
+const $=id=>document.getElementById(id);
+const NB=20,LS='dexbinder_v2';
+const GA=[1,2,3,4,5,6,7,8,9],GB=[0,151,251,386,493,649,721,809,905,1025];
+const CATS=[['reg','Regional forms','--reg'],['mega','Megas & Primals','--mega'],['za','Legends Z-A Megas','--za'],['form','Alternate forms (Rotom, Therian, Origin…)','--form'],['pat','Pattern & color variants (Unown, Vivillon…)','--pat'],['arc','Arceus type forms','--xf'],['sil','Silvally type forms','--xf'],['gen','Genesect Drive forms','--xf'],['oge','Ogerpon masks & Terastal forms','--xf']];
+const XM=[['form',FM,'f'],['pat',PM,'p'],['arc',{Arceus:TY},'a'],['sil',{Silvally:TY},'s'],['gen',{Genesect:`Douse Drive=douse;Shock Drive=shock;Burn Drive=burn;Chill Drive=chill`},'g'],['oge',{Ogerpon:`Wellspring Mask=wellspring-mask;Hearthflame Mask=hearthflame-mask;Cornerstone Mask=cornerstone-mask;Teal Mask (Terastal)=teal-mask-terastal;Wellspring Mask (Terastal)=wellspring-mask-terastal;Hearthflame Mask (Terastal)=hearthflame-mask-terastal;Cornerstone Mask (Terastal)=cornerstone-mask-terastal`},'o']];
+const ALL=[];let dexN=0;
+D.replace(/\n/g,'').split(',').forEach(s=>{dexN++;const [nm,fl]=s.trim().split('|');
+ ALL.push({id:''+dexN,dex:dexN,cat:'base',name:nm,tag:''});
+ if(fl)fl.split('/').filter(t=>t!=='F').map(t=>({t,d:T[t]})).sort((a,b)=>ORD[a.d[0]]-ORD[b.d[0]]).forEach(({t,d})=>ALL.push({id:dexN+'-'+t,dex:dexN,cat:d[0],name:d[1](nm),tag:d[2]}));
+ XM.forEach(([c,M,k])=>expand(M[nm]).forEach((f,i)=>ALL.push({id:dexN+'-'+k+i,dex:dexN,cat:c,name:nm+' ('+f.lab+')',tag:f.lab,slug:f.slug})))});
+
+/* ---------- state ---------- */
+const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const pad=n=>String(n).padStart(4,'0');
+function norm(x){const r={set:{on:Object.assign({reg:1,mega:1,za:1,form:1},x&&x.set&&x.set.on),img:!(x&&x.set&&x.set.img===false),cover:(x&&x.set&&/^#[0-9a-f]{6}$/i.test(x.set.cover))?x.set.cover:'#6e2a2e',evo:!!(x&&x.set&&x.set.evo)},b:[]};
+ for(let i=0;i<NB;i++){const b=x&&x.b&&x.b[i];r.b.push(b&&b.d&&b.d.length===5?{name:String(b.name||'Binder '+(i+1)),total:+b.total||1280,cols:+b.cols||4,rows:+b.rows||5,cur:Math.min(Math.max(+b.cur||0,0),4),d:b.d,gens:(Array.isArray(b.gens)&&b.gens.filter(n=>n>=1&&n<=9).length)?b.gens.filter(n=>n>=1&&n<=9):GA.slice(),on:(b.on&&typeof b.on==='object')?Object.assign({},b.on):Object.assign({},r.set.on),evo:!!b.evo,color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:r.set.cover}:null)}return r}
+const migrate=(c,S)=>({name:'My Binder',on:(c&&c.on)?Object.assign({},c.on):undefined,total:1280,cols:(c&&c.cols)||4,rows:Math.round(20/((c&&c.cols)||4)),cur:(S&&S.cur)||0,d:S&&S.d&&S.d.length===5?S.d:[{},{},{},{},{}]});
+let st;try{st=norm(JSON.parse(ls(LS)||'null'))}catch(e){st=norm(null)}
+if(!ls(LS)){try{const c=JSON.parse(ls('dexbinder_cfg')||'null'),S=JSON.parse(ls('dexbinder_slots')||'null');
+ if(c||S){if(c&&c.on)st.set.on=c.on;if(c&&c.img===false)st.set.img=false;st.b[0]=norm({b:[migrate(c,S)]}).b[0]}}catch(e){}}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let bi=0,B=null,got={},page=0,hl=null,V=[];
+ALL.forEach(s=>{s.gen=GB.findIndex((x,i)=>i>0&&s.dex<=x)});
+const EVO=[[172,25,26],[173,35,36],[174,39,40],[41,42,169],[43,44,45,182],[60,61,62,186],[79,80,199],[81,82,462],[83,865],[95,208],[111,112,464],[440,113,242],[114,465],[116,117,230],[123,212,900],[238,124],[239,125,466],[240,126,467],[439,122,866],[133,134,135,136,196,197,470,471,700],[137,233,474],[446,143],[56,57,979],[236,106,107,237],[108,463],[175,176,468],[298,183,184],[438,185],[190,424],[193,469],[194,195,980],[198,430],[200,429],[360,202],[203,981],[206,982],[207,472],[211,904],[215,461,903],[216,217,901],[220,221,473],[222,864],[234,899],[458,226],[406,315,407],[355,356,477],[433,358],[361,362,478],[280,281,282,475],[299,476],[550,902],[562,563,867],[624,625,983],[52,53,863],[263,264,862],[840,841,842,1011,1019],[884,1018]];
+const EF=new Map();EVO.forEach(f=>f.forEach(d=>EF.set(d,f)));
+const visFor=b=>{const v=ALL.filter(s=>b.gens.includes(s.gen)&&(s.cat==='base'||b.on[s.cat]));if(!b.evo)return v;
+ const bl=[];v.forEach(s=>{const l=bl[bl.length-1];if(l&&l[0].dex===s.dex)l.push(s);else bl.push([s])});
+ const bd=new Map(bl.map(k=>[k[0].dex,k])),dn=new Set(),o=[];
+ bl.forEach(k=>{const d=k[0].dex;if(dn.has(d))return;const f=EF.get(d);if(!f){o.push(...k);return}f.forEach(x=>{if(bd.has(x)){dn.add(x);o.push(...bd.get(x))}})});return o};
+const compute=()=>{V=visFor(B)};
+const genLabel=g=>{g=[...g].sort((a,b)=>a-b);if(g.length===9)return 'All gens';return g.every((x,i)=>!i||x===g[i-1]+1)?(g.length>1?`Gen ${g[0]}–${g[g.length-1]}`:`Gen ${g[0]}`):'Gen '+g.join(',')};
+
+/* ---------- sprites ---------- */
+const SP='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';let PK={};
+try{PK=JSON.parse(ls('dexbinder_pk')||'{}')}catch(e){}
+const SUF={A:'-alola',G:'-galar',H:'-hisui',P:'-paldea',M:'-mega',zM:'-mega',MX:'-mega-x',zMX:'-mega-x',MY:'-mega-y',zMY:'-mega-y',MZ:'-mega-z',zMZ:'-mega-z',PR:'-primal'};
+function fid(s){if(s.cat==='base'||!PK.b)return s.dex;if(!['reg','mega','za'].includes(s.cat))return PK.b[slug(s.name.split(' (')[0])+'-'+s.slug]||s.dex;
+ const t=s.id.split('-')[1];let bs=null;for(const k in PK.b)if(PK.b[k]===s.dex){bs=k;break}if(!bs)return s.dex;
+ const c=t==='G'&&bs==='darmanitan-standard'?'darmanitan-galar-standard':t==='P'&&bs==='tauros'?'tauros-paldea-combat-breed':bs+SUF[t];return PK.b[c]||s.dex}
+if(!PK.b){try{fetch('https://pokeapi.co/api/v2/pokemon?limit=3000').then(r=>r.json()).then(j=>{const m={};j.results.forEach(x=>{m[x.name]=+x.url.split('/').filter(Boolean).pop()});PK={b:m};try{localStorage.setItem('dexbinder_pk',JSON.stringify(PK))}catch(e){}if(!$('s-bind').hidden)renderBinder()}).catch(()=>{})}catch(e){}}
+
+/* ---------- sprite cache: every sprite shown is saved on the device (IndexedDB) so images keep working offline ---------- */
+const SC={db:null,url:new Map(),busy:new Set(),ready:null},CARD=new Map();
+let PREF=new Set();try{PREF=new Set(JSON.parse(ls('dexbinder_cardpref')||'[]'))}catch(e){}
+const savePref=()=>{try{localStorage.setItem('dexbinder_cardpref',JSON.stringify([...PREF]))}catch(e){}};
+function spriteDb(){return SC.ready||(SC.ready=new Promise(res=>{try{const r=indexedDB.open('dexbinder_sprites',2);
+ r.onupgradeneeded=()=>{const db=r.result;['s','c','d'].forEach(n=>{if(!db.objectStoreNames.contains(n))db.createObjectStore(n)})};
+ r.onsuccess=()=>{SC.db=r.result;let left=2;const fin=()=>{if(!--left)res(true)};
+  const load=(store,map)=>{try{const q=SC.db.transaction(store).objectStore(store).openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(!map.has(c.key))map.set(c.key,URL.createObjectURL(c.value));c.continue()}else fin()};q.onerror=fin}catch(e){fin()}};
+  load('s',SC.url);load('c',CARD)};
+ r.onerror=()=>res(false)}catch(e){res(false)}}))}
+const idbPut=(store,key,val)=>new Promise(res=>{if(!SC.db)return res(false);try{const t=SC.db.transaction(store,'readwrite');t.objectStore(store).put(val,key);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}});
+const idbGet=(store,key)=>new Promise(res=>{if(!SC.db)return res(null);try{const q=SC.db.transaction(store).objectStore(store).get(key);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
+const idbDel=(store,key)=>new Promise(res=>{if(!SC.db)return res(false);try{const t=SC.db.transaction(store,'readwrite');t.objectStore(store).delete(key);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}});
+/* card pictures: one per binder + Pokémon entry; saving again replaces it */
+const cardKey=(b,id)=>b+':'+id;
+async function setCardPic(key,blob){const old=CARD.get(key);await idbPut('c',key,blob);if(old)URL.revokeObjectURL(old);CARD.set(key,URL.createObjectURL(blob));PREF.delete(key);savePref()}
+async function removeCardPic(key){const old=CARD.get(key);await idbDel('c',key);if(old)URL.revokeObjectURL(old);CARD.delete(key);PREF.delete(key);savePref()}
+function removeBinderPics(b){return Promise.all([...CARD.keys()].filter(k=>k.startsWith(b+':')).map(removeCardPic))}
+async function saveSprite(u){if(SC.url.has(u))return true;if(SC.busy.has(u))return false;SC.busy.add(u);
+ try{const r=await fetch(u);if(!r.ok)return false;const b=await r.blob();if(!b.size)return false;
+  if(SC.db)try{SC.db.transaction('s','readwrite').objectStore('s').put(b,u)}catch(e){}
+  SC.url.set(u,URL.createObjectURL(b));return true}catch(e){return false}finally{SC.busy.delete(u)}}
+function setSprite(im,u){const c=SC.url.get(u);if(c){im.src=c;return}im.addEventListener('load',()=>{if(SC.db)saveSprite(u)},{once:true});im.src=u}
+spriteDb().then(ok=>{if(ok&&(SC.url.size||CARD.size)&&B&&!$('s-bind').hidden)renderBinder();if(!$('s-set').hidden)spInfo()});
+function allSpriteUrls(){const s=new Set();ALL.forEach(x=>{s.add(SP+fid(x)+'.png');s.add(SP+x.dex+'.png')});return [...s]}
+const spInfo=()=>{const n=allSpriteUrls().length,have=allSpriteUrls().filter(u=>SC.url.has(u)).length;$('sp-info').textContent=SC.db?have+' of '+n+' sprites saved on this device'+(have>=n?' — images work offline.':'. Sprites are also saved as you browse.'):'This browser can\'t save sprites for offline use.'};
+let spRun=false;
+async function downloadSprites(){if(spRun||!SC.db)return;spRun=true;const b=$('sp-dl');b.disabled=true;
+ if(!PK.b)try{const j=await (await fetch('https://pokeapi.co/api/v2/pokemon?limit=3000')).json(),m={};j.results.forEach(x=>{m[x.name]=+x.url.split('/').filter(Boolean).pop()});PK={b:m};try{localStorage.setItem('dexbinder_pk',JSON.stringify(PK))}catch(e){}}catch(e){}
+ const todo=allSpriteUrls().filter(u=>!SC.url.has(u)),n=todo.length;let done=0,bad=0,i=0;
+ const step=async()=>{while(i<todo.length){const u=todo[i++];if(!(await saveSprite(u)))bad++;done++;if(done%10===0||done===n)$('sp-info').textContent='Downloading '+done+' / '+n+'…'}};
+ await Promise.all(Array.from({length:6},step));
+ spRun=false;b.disabled=false;spInfo();if(bad)$('sp-info').textContent+=' '+bad+' could not be downloaded (some forms have no sprite, or you are offline).'}
+
+function cardBlob(sh){return new Promise(res=>{try{const r=sh.card,k=Math.min(1,700/r.h),c=document.createElement('canvas');c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);
+ c.getContext('2d').drawImage(sh.src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.86)}catch(e){res(null)}})}
+function longPress(el,fn){let t=0,sx=0,sy=0;const stop=()=>clearTimeout(t);
+ el.addEventListener('pointerdown',e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;stop();t=setTimeout(()=>{el._lp=Date.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}fn()},480)});
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,stop));
+ el.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)stop()});
+ el.addEventListener('contextmenu',e=>{e.preventDefault();if(!el._lp||Date.now()-el._lp>900){el._lp=Date.now();fn()}})}
+
+/* ---------- Pokédex screen (long press a pocket) ---------- */
+const TYC={normal:'#9fa19f',fire:'#e62829',water:'#2980ef',electric:'#d4a800',grass:'#3fa129',ice:'#3dcef3',fighting:'#ff8000',poison:'#9141cb',ground:'#915121',flying:'#81b9ef',psychic:'#ef4179',bug:'#91a119',rock:'#afa981',ghost:'#704170',dragon:'#5060e1',dark:'#624d4e',steel:'#60a1b8',fairy:'#ef70ef'};
+const API='https://pokeapi.co/api/v2/';
+async function dexInfo(s){const f=fid(s),k='v1:'+s.dex+':'+f;let o=await idbGet('d',k);if(o)return o;
+ const [sp,pk]=await Promise.all([fetch(API+'pokemon-species/'+s.dex).then(r=>r.ok?r.json():null).catch(()=>null),fetch(API+'pokemon/'+f).then(r=>r.ok?r.json():null).catch(()=>null)]);
+ if(!sp&&!pk)return null;const en=a=>(a||[]).filter(x=>x.language&&x.language.name==='en');
+ const fl=en(sp&&sp.flavor_text_entries);
+ o={genus:((en(sp&&sp.genera)[0]||{}).genus)||'',flavor:fl.length?String(fl[fl.length-1].flavor_text).replace(/[\f\n\r­]+/g,' ').replace(/\s+/g,' ').trim():'',
+  game:fl.length&&fl[fl.length-1].version?fl[fl.length-1].version.name.replace(/-/g,' '):'',types:pk?pk.types.map(t=>t.type.name):[],h:pk?pk.height/10:null,w:pk?pk.weight/10:null};
+ if(sp&&pk)idbPut('d',k,o);return o}
+let dexCur=null,dexView='card';
+function openDex(s,i){closePop();dexCur={s,i};dexView=CARD.has(cardKey(bi,s.id))&&!PREF.has(cardKey(bi,s.id))?'card':'sprite';$('dex').hidden=false;renderDex();loadDex(s)}
+function closeDex(){$('dex').hidden=true;dexCur=null;renderBinder()}
+function renderDex(){if(!dexCur)return;const {s,i}=dexCur,ck=cardKey(bi,s.id),cu=CARD.get(ck),PER=B.cols*B.rows,p=Math.floor(i/PER),k=i%PER,img=$('dx-img'),sw=$('dx-sw');
+ $('dx-t').textContent='#'+pad(s.dex)+' '+s.name;
+ if(dexView==='card'&&!cu)dexView='sprite';
+ img.className=dexView==='card'?'':'spr';img.hidden=false;$('dx-noimg').hidden=true;img.onerror=null;
+ if(dexView==='card')img.src=cu;else{const f=fid(s),bad=()=>{img.onerror=null;img.hidden=true;$('dx-noimg').hidden=false};img.onerror=f!==s.dex?()=>{img.onerror=bad;setSprite(img,SP+s.dex+'.png')}:bad;setSprite(img,SP+f+'.png')}
+ sw.innerHTML='';if(cu){[['card','🃏 Card picture'],['sprite','👾 Sprite']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=dexView===v?'pri':'';
+   b.onclick=()=>{dexView=v;v==='card'?PREF.delete(ck):PREF.add(ck);savePref();renderDex()};sw.appendChild(b)});
+  const rm=document.createElement('button');rm.textContent='🗑 Remove picture';rm.className='dng';rm.onclick=function(){if(this.dataset.ok){removeCardPic(ck).then(()=>{dexView='sprite';renderDex()})}else{this.dataset.ok=1;this.textContent='Remove the card picture? Tap again'}};sw.appendChild(rm)}
+ sw.hidden=!cu;
+ const g=got[s.id],v=bits(g),lg=LG.filter((_,j)=>v&(1<<(8+j))).map(x=>x[1]),rt=VT.filter((_,j)=>v&(1<<j)).map(x=>x[2]);
+ $('dx-own').textContent=`Page ${p+1} · row ${Math.floor(k/B.cols)+1}, col ${k%B.cols+1} · slot ${i+1} · `+(g?'✓ collected'+(lg.length?' · '+lg.join(', '):'')+(rt.length?' · '+rt.join(', '):''):'not collected yet')}
+async function loadDex(s){const b=$('dx-info');b.innerHTML='<div class="mut">Loading Pokédex entry…</div>';const o=await dexInfo(s);if(!dexCur||dexCur.s!==s)return;b.innerHTML='';
+ if(!o){b.innerHTML='<div class="mut">Pokédex entry not available. Open it once while online and it will be saved for offline use.</div>';return}
+ const ty=document.createElement('div');ty.className='row dxty';o.types.forEach(t=>{const e=document.createElement('span');e.className='tyb';e.textContent=t;e.style.background=TYC[t]||'#777';ty.appendChild(e)});
+ const ge=document.createElement('div');ge.className='dxg';ge.textContent=[o.genus,o.h!=null?o.h+' m':'',o.w!=null?o.w+' kg':''].filter(Boolean).join(' · ');
+ const fl=document.createElement('p');fl.className='dxf';fl.textContent=o.flavor||'No Pokédex description available.';
+ const src=document.createElement('div');src.className='mut';src.textContent=o.game?'Pokédex entry from Pokémon '+o.game.replace(/\b\w/g,c=>c.toUpperCase()):'';
+ b.append(ty,ge,fl,src)}
+
+/* ---------- routing ---------- */
+const go=h=>{location.hash=h};
+function route(){const p=location.hash.slice(1).split('/');
+ ['menu','set','bind'].forEach(x=>$('s-'+x).hidden=true);
+ if(p[0]==='settings'){renderSet();$('s-set').hidden=false}
+ else if(p[0]==='b'&&st.b[+p[1]]){bi=+p[1];B=st.b[bi];got=B.d[B.cur];page=-1;hl=null;$('q').value='';statsOn=false;document.querySelectorAll('.leaf').forEach(x=>x.remove());$('s-bind').hidden=false;renderBinder()}
+ else{renderMenu();$('s-menu').hidden=false}
+ scrollTo(0,0)}
+addEventListener('hashchange',route);addEventListener('resize',()=>{if(!$('s-bind').hidden&&page<0)renderBinder()});
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('menu'));
+$('gear').onclick=()=>go('settings');
+if(window.AndroidBridge||window.AndroidOcr)['lk-gh','lk-apk'].forEach(i=>$(i).remove());
+
+/* ---------- main menu ---------- */
+function askDelete(i){const b=st.b[i];if(!b)return;
+ const box=$('cf'),y=$('cf-y'),n=$('cf-n'),row=$('cf-row');let step=1;
+ const show=()=>{$('cf-t').textContent=step===1?'Delete binder?':'Are you sure?';$('cf-m').textContent=step===1?'Do you want to delete “'+b.name+'”?':'“'+b.name+'” and all progress in its 5 save slots will be permanently deleted.';row.replaceChildren(...(step===1?[y,n]:[n,y]))};
+ show();box.hidden=false;
+ n.onclick=()=>{box.hidden=true};
+ y.onclick=()=>{if(step===1){step=2;show()}else{box.hidden=true;st.b[i]=null;save();removeBinderPics(i);$('dlg').hidden=true;go('menu');route()}}}
+function renderMenu(){const g=$('bgrid');g.innerHTML='';const act=st.b.filter(Boolean).length;
+ st.b.forEach((b,i)=>{if(!b)return;const w=document.createElement('div'),c=document.createElement('button'),d=document.createElement('button');w.className='brow';c.className='bc';
+  const Vb=visFor(b),n=Vb.filter(s=>b.d[b.cur][s.id]).length;
+  c.innerHTML=`<span class="nm"></span><span class="meta">${genLabel(b.gens)} · ${b.cols}×${b.rows}</span><span class="meta"><b>${n}</b> / ${Vb.length}</span><i style="width:${Math.min(100,n/Math.max(1,Vb.length)*100)}%"></i>`;c.firstChild.textContent=b.name;
+  c.style.backgroundImage='linear-gradient(90deg,'+b.color+' 0 10px,transparent 10px),linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12))';c.style.backgroundSize='100% 100%,calc(100% - 10px) 4px';c.style.backgroundPosition='0 0,10px 100%';c.style.backgroundRepeat='no-repeat';c.onclick=()=>go('b/'+i);
+  d.className='bdel';d.textContent='🗑';d.title='Delete binder';d.setAttribute('aria-label','Delete '+b.name);d.onclick=()=>askDelete(i);
+  w.append(c,d);g.appendChild(w)});
+ const nb=document.createElement('button'),full=act>=NB;nb.className='bc newb'+(full?' empty':'');
+ nb.innerHTML=(full?'<span class="nm">Binder limit reached</span>':'<span class="plus">＋</span><span class="nm">New binder</span>')+'<span class="meta">'+act+' / '+NB+'</span>';
+ nb.disabled=full;nb.onclick=()=>{const f=st.b.findIndex(x=>!x);if(f>=0)openDlg(f,false)};g.appendChild(nb)}
+
+/* ---------- create / edit binder dialog ---------- */
+let dI=0,dE=false,dc=0,pendB=null,dG=new Set(),dOn={};
+function dInfo(){const c=+$('d-cols').value,r=+$('d-rows').value,t=+$('d-total').value;$('d-info').textContent=c>0&&r>0&&t>0?`${c*r} pockets per page · ${Math.ceil(t/(c*r))} pages`:''}
+function openDlg(i,edit){dI=i;dE=edit;const b=edit?st.b[i]:{name:'Binder '+(i+1),total:1280,cols:4,rows:5,gens:[],on:st.set.on,evo:!!st.set.evo,color:st.set.cover};dG=new Set(b.gens);dOn=Object.assign({},b.on);
+ $('d-title').textContent=edit?'Binder options':'Create binder';$('d-ok').textContent=edit?'Save':'Create';$('d-del').hidden=!edit;$('d-del').textContent='Delete binder';dc=0;$('d-bk').hidden=!edit;$('d-apply').hidden=true;$('d-msg').textContent='';pendB=null;
+ $('d-name').value=b.name;$('d-evo').checked=!!b.evo;dCol=(b.color||st.set.cover).toLowerCase();renderCols();$('d-total').value=b.total;$('d-cols').value=b.cols;$('d-rows').value=b.rows;dInfo();renderGens();$('dlg').hidden=false}
+function renderGens(){const w=$('d-gens');w.innerHTML='';
+ GA.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.className=dG.has(n)?'on':'';b.onclick=()=>{dG.has(n)?dG.delete(n):dG.add(n);renderGens()};w.appendChild(b)});
+ const t=document.createElement('button');t.textContent='10';t.disabled=true;t.title='Gen 10 (Winds & Waves) is not released yet';w.appendChild(t);
+ $('d-all').textContent=dG.size===9?'Untick all':'Tick all';
+ renderForms();updNeed()}
+function updNeed(){const n=visFor({gens:[...dG],on:dOn}).length;$('d-need').dataset.n=n;$('d-need').textContent=dG.size?n+" slots needed with these forms (Gen 10 isn't out yet)":"Pick at least one generation (Gen 10 isn't out yet)"}
+function renderForms(){const f=$('d-filters');f.innerHTML='';
+ CATS.forEach(([k,l,v])=>{const c=ALL.filter(s=>s.cat===k&&dG.has(s.gen)).length,lb=document.createElement('label');lb.innerHTML=`<input type="checkbox"><span class="sw" style="background:var(${v})"></span><span></span>`;
+  const i=lb.firstChild;i.checked=!!dOn[k];lb.lastChild.textContent=`${l} (${c})`;i.onchange=()=>{dOn[k]=i.checked;updNeed()};f.appendChild(lb)})}
+$('d-all').onclick=()=>{dG=dG.size===9?new Set():new Set(GA);renderGens()};
+$('d-fit').onclick=()=>{const n=+$('d-need').dataset.n;if(n>0){$('d-total').value=n;dInfo()}};
+['d-total','d-cols','d-rows'].forEach(id=>$(id).oninput=dInfo);
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const [c,r]=b.dataset.l.split('x');$('d-cols').value=c;$('d-rows').value=r;dInfo()});
+const dmsg=t=>{$('d-msg').textContent=t};
+$('d-exp').onclick=async()=>{const b=st.b[dI],base='pokedex-binder-'+(slug(b.name)||'binder');
+ try{const keys=[...CARD.keys()].filter(k=>k.startsWith(dI+':')),pics=await askPics(keys);if(pics===null)return;const data={app:'dexbinder',v:2,binder:b};
+  if(!pics){dmsg('Binder '+dlFile(base+'.json',JSON.stringify(data))+'.');return}
+  dmsg('Packing pictures…');const files=[{name:'backup.json',data:new TextEncoder().encode(JSON.stringify(data))}];
+  for(const k of keys){const bl=await idbGet('c',k);if(bl)files.push({name:'cards/'+k.slice(k.indexOf(':')+1)+'.jpg',data:new Uint8Array(await bl.arrayBuffer())})}
+  dmsg('Binder with '+(files.length-1)+' card pictures '+await dlBin(base+'.zip',zipStore(files),'application/zip')+'.')}catch(e){dmsg('Could not export.')}};
+$('d-imp').onclick=()=>$('d-file').click();
+$('d-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const {x,files}=await readBackupFile(f);if(!x||x.app!=='dexbinder')throw 0;
+  if(!x.binder){dmsg('That is a full-app backup. Import it from the main menu Settings.');return}
+  if(!x.binder.d||x.binder.d.length!==5)throw 0;const pics=picsIn(files,false);pendB={b:norm({b:[x.binder]}).b[0],pics};
+  $('d-apply').textContent='Replace this binder (name, size, all 5 save slots'+(pics.length?', '+pics.length+' card pictures':'')+') with the backup? Click to confirm';$('d-apply').hidden=false;dmsg('')}
+ catch(err){dmsg('That file is not a valid binder backup.')}};
+$('d-apply').onclick=async()=>{if(!pendB)return;const p=pendB;pendB=null;st.b[dI]=p.b;save();
+ if(p.pics.length){await removeBinderPics(dI);for(const [id,data] of p.pics)await setCardPic(cardKey(dI,id),new Blob([data],{type:'image/jpeg'}))}
+ $('dlg').hidden=true;B=st.b[dI];got=B.d[B.cur];page=-1;hl=null;renderBinder()};
+$('d-cancel').onclick=()=>{$('dlg').hidden=true};
+$('d-ok').onclick=()=>{const t=Math.round(+$('d-total').value),c=Math.round(+$('d-cols').value),r=Math.round(+$('d-rows').value);
+ if(!(t>=1&&t<=5000&&c>=1&&c<=10&&r>=1&&r<=10)){$('d-info').textContent='Please enter total slots (1–5000) and columns/rows (1–10).';return}
+ if(!dG.size){$('d-info').textContent='Pick at least one generation.';return}
+ const gens=[...dG].sort((a,b)=>a-b),name=$('d-name').value.trim()||'Binder '+(dI+1);
+ if(dE){Object.assign(st.b[dI],{name,total:t,cols:c,rows:r,gens,on:Object.assign({},dOn),evo:$('d-evo').checked,color:dCol});save();$('dlg').hidden=true;B=st.b[dI];page=-1;renderBinder()}
+ else{st.b[dI]={name,total:t,cols:c,rows:r,cur:0,d:[{},{},{},{},{}],gens,on:Object.assign({},dOn),evo:$('d-evo').checked,color:dCol};save();$('dlg').hidden=true;go('b/'+dI)}};
+$('d-del').onclick=()=>askDelete(dI);
+
+/* ---------- settings ---------- */
+const stot=()=>{$('s-tot').textContent=visFor({gens:GA,on:st.set.on}).length};
+function renderSet(){const f=$('filters');f.innerHTML='';const cnt={};ALL.forEach(s=>{if(s.cat!=='base')cnt[s.cat]=(cnt[s.cat]||0)+1});
+ CATS.forEach(([k,l,v])=>{const lb=document.createElement('label');lb.innerHTML=`<input type="checkbox"><span class="sw" style="background:var(${v})"></span><span></span>`;
+  const i=lb.firstChild;i.checked=!!st.set.on[k];lb.lastChild.textContent=`${l} (${cnt[k]||0})`;i.onchange=()=>{st.set.on[k]=i.checked;save();stot()};f.appendChild(lb)});
+ $('imgs').checked=st.set.img;spInfo();$('s-evo').checked=!!st.set.evo;stot()}
+let ac=0;$('applyall').onclick=function(){if(!ac){this.textContent='Overwrite every binder\'s forms and ordering? Click again';ac=setTimeout(()=>{ac=0;this.textContent='Apply these to all existing binders'},3000)}else{clearTimeout(ac);ac=0;this.textContent='Apply these to all existing binders';st.b.forEach(b=>{if(b){b.on=Object.assign({},st.set.on);b.evo=!!st.set.evo}});save();msg('Forms and ordering applied to all binders.')}};
+$('sp-dl').onclick=downloadSprites;
+$('imgs').onchange=()=>{st.set.img=$('imgs').checked;save()};
+$('s-evo').onchange=()=>{st.set.evo=$('s-evo').checked;save()};
+const COVERS=['#6e2a2e','#23406e','#2f5d3a','#5a3a7a','#2a2a2e','#6b4a2b','#1f6a6a','#b0507a','#9a7a1e','#5b6573'];let dCol='#6e2a2e';
+function renderCols(){const w=$('d-colors');w.innerHTML='';
+ COVERS.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='cvb'+(h===dCol.toLowerCase()?' on':'');b.style.background=h;b.title=h;b.setAttribute('aria-label','Binder color '+h);b.onclick=()=>{dCol=h;renderCols()};w.appendChild(b)});
+ const i=document.createElement('input');i.type='color';i.value=dCol;i.title='Custom color';i.oninput=()=>{dCol=i.value;w.querySelectorAll('.cvb.on').forEach(x=>x.classList.remove('on'))};w.appendChild(i)}
+const msg=t=>{$('bkmsg').textContent=t};let pend=null;
+let DL=null;try{claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function dlFile(fn,data){if(window.AndroidBridge){AndroidBridge.saveText(fn,data);return 'saved to Downloads'}
+ if(DL){DL.save({filename:fn,data}).catch(()=>{});return 'ready – confirm the save prompt'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();return 'downloaded'}
+$('exp').onclick=async()=>{try{const keys=[...CARD.keys()].filter(k=>st.b[+k.split(':')[0]]),pics=await askPics(keys);if(pics===null)return;const data={app:'dexbinder',v:2,st};
+ if(!pics){msg('Full backup '+dlFile('pokedex-binder-backup.json',JSON.stringify(data))+'.');return}
+ msg('Packing pictures…');const files=[{name:'backup.json',data:new TextEncoder().encode(JSON.stringify(data))}];
+ for(const k of keys){const bl=await idbGet('c',k);if(bl)files.push({name:'cards/'+k.replace(':','/')+'.jpg',data:new Uint8Array(await bl.arrayBuffer())})}
+ msg('Full backup with '+(files.length-1)+' card pictures '+await dlBin('pokedex-binder-backup.zip',zipStore(files),'application/zip')+'.')}catch(e){msg('Could not save the backup.')}};
+$('imp').onclick=()=>$('impfile').click();
+$('impfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const {x,files}=await readBackupFile(f);if(!x||x.app!=='dexbinder')throw 0;
+  if(x.binder){msg('That is a single-binder backup. Import it from the binder\'s options (⚙ Binder).');return}
+  if(x.v===2&&x.st)pend={n:norm(x.st),pics:picsIn(files,true)};else if(x.S&&x.S.d&&x.S.d.length===5)pend={old:{c:x.cfg,S:x.S},pics:[]};else throw 0;
+  $('applybk').textContent=pend.n?'Replace ALL binders and settings'+(pend.pics.length?' (and card pictures, '+pend.pics.length+' in the backup)':'')+' with this backup? Click to confirm':'Old-format backup: put it in binder slot 1 (replaces slot 1)? Click to confirm';$('applybk').hidden=false;msg('')}
+ catch(err){msg('That file is not a valid backup.')}};
+$('applybk').onclick=async()=>{if(!pend)return;const p=pend;pend=null;$('applybk').hidden=true;
+ if(p.n)st=p.n;else{const c=p.old.c;if(c&&c.on)st.set.on=c.on;st.b[0]=norm({b:[migrate(c,p.old.S)]}).b[0]}save();
+ if(p.pics.length){msg('Restoring card pictures…');for(const k of [...CARD.keys()])await removeCardPic(k);for(const [k,data] of p.pics)await setCardPic(k,new Blob([data],{type:'image/jpeg'}))}
+ renderSet();msg('Backup loaded'+(p.pics.length?' with '+p.pics.length+' card pictures':'')+'.')};
+
+/* ---------- backup helpers: ask about pictures, .zip writer/reader, binary download ---------- */
+function askChoice(t,m,opts){return new Promise(res=>{const box=$('ch'),row=$('ch-row');$('ch-t').textContent=t;$('ch-m').textContent=m;row.innerHTML='';
+ opts.forEach(([v,l,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{box.hidden=true;res(v)};row.appendChild(b)});box.hidden=false})}
+async function askPics(keys){if(!keys.length)return false;let bytes=0;for(const k of keys){const b=await idbGet('c',k);if(b)bytes+=b.size}
+ const mb=Math.max(.1,Math.round(bytes/1e5)/10),c=await askChoice('Include card pictures?',`You have ${keys.length} saved card picture${keys.length>1?'s':''}. With pictures the backup is a .zip file (about ${mb} MB); without them it is a small .json file.`,[['zip','📦 Include pictures (.zip)','pri'],['json','📄 Without pictures (.json)'],['','Cancel']]);
+ return c===''?null:c==='zip'}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=a=>{let c=0xFFFFFFFF;for(let i=0;i<a.length;i++)c=CRCT[(c^a[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),d=f.data,crc=crc32(d),L=new DataView(new ArrayBuffer(30)),C=new DataView(new ArrayBuffer(46));
+  L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(6,0x0800,true);L.setUint16(12,0x21,true);L.setUint32(14,crc,true);L.setUint32(18,d.length,true);L.setUint32(22,d.length,true);L.setUint16(26,nm.length,true);
+  C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);C.setUint16(6,20,true);C.setUint16(8,0x0800,true);C.setUint16(14,0x21,true);C.setUint32(16,crc,true);C.setUint32(20,d.length,true);C.setUint32(24,d.length,true);C.setUint16(28,nm.length,true);C.setUint32(42,off,true);
+  parts.push(new Uint8Array(L.buffer),nm,d);cd.push(new Uint8Array(C.buffer),nm);off+=30+nm.length+d.length}
+ const size=cd.reduce((n,p)=>n+p.length,0),E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,files.length,true);E.setUint16(10,files.length,true);E.setUint32(12,size,true);E.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(E.buffer)],{type:'application/zip'})}
+async function unzip(buf){const u=new Uint8Array(buf),v=new DataView(buf),dec=new TextDecoder();let e=-1;
+ for(let i=u.length-22;i>=Math.max(0,u.length-66000);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('zip');
+ const n=v.getUint16(e+10,true),out={};let p=v.getUint32(e+16,true);
+ for(let k=0;k<n;k++){if(v.getUint32(p,true)!==0x02014b50)break;const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/'))continue;const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.subarray(ds,ds+cs);
+  if(meth===0)out[name]=raw.slice();else if(meth===8)out[name]=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+ return out}
+async function readBackupFile(f){const buf=await f.arrayBuffer(),u=new Uint8Array(buf);
+ if(u[0]===0x50&&u[1]===0x4b){const z=await unzip(buf),names=Object.keys(z),jn=names.find(n=>/(^|\/)backup\.json$/i.test(n))||names.find(n=>/\.json$/i.test(n));if(!jn)throw 0;
+  return {x:JSON.parse(new TextDecoder().decode(z[jn])),files:z}}
+ return {x:JSON.parse(new TextDecoder().decode(u)),files:null}}
+function picsIn(files,full){if(!files)return [];const out=[];for(const n in files){const m=full?n.match(/(?:^|\/)cards\/(\d+)\/([^/]+)\.jpe?g$/i):n.match(/(?:^|\/)cards\/([^/]+)\.jpe?g$/i);
+ if(m)out.push(full?[m[1]+':'+m[2],files[n]]:[m[1],files[n]])}return out}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function dlBin(fn,blob,mime){
+ if(window.AndroidBridge&&AndroidBridge.saveStart){const u=new Uint8Array(await blob.arrayBuffer());if(!AndroidBridge.saveStart(fn,mime))throw new Error('save');
+  for(let i=0;i<u.length;i+=1<<19)AndroidBridge.saveChunk(b64(u.subarray(i,i+(1<<19))));AndroidBridge.saveEnd();return 'saved to Downloads'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return 'downloaded'}
+
+/* ---------- binder screen ---------- */
+const VT=[['rv','R','Reverse holo'],['ho','✦','Holo'],['ur','★','Ultra Rare'],['sr','◆','Illustration / Special rare']];let justGot=null;
+const LG=[['EN','English'],['JP','Japanese'],['FR','French'],['DE','German'],['IT','Italian'],['ES','Spanish'],['PT','Portuguese'],['KO','Korean'],['ZH-TW','Chinese (Traditional)'],['ZH-CN','Chinese (Simplified)'],['TH','Thai'],['ID','Indonesian'],['NL','Dutch']];
+const bits=v=>typeof v==='number'?v:0;let pop=null,swallow=false;
+function closePop(){if(pop){pop.remove();pop=null}}
+function fillBtn(b,id,k){const v=bits(got[id]);let t;
+ if(k==='r'){const on=VT.filter((_,i)=>v&(1<<i));b.innerHTML=on.length?on.map(([c,ch])=>`<b class="tv v-${c}">${ch}</b>`).join(''):'<span class="ph">✦</span>';t='Rarity: '+(on.length?on.map(x=>x[2]).join(', '):'tap to choose')}
+ else{const on=LG.filter((_,j)=>v&(1<<(8+j)));b.innerHTML=on.length?'<span class="lc">'+on[0][0]+(on.length>1?'<small>+'+(on.length-1)+'</small>':'')+'</span>':'<span class="ph">🌐</span>';t='Language: '+(on.length?on.map(x=>x[1]).join(', '):'tap to choose')}
+ b.title=t;b.setAttribute('aria-label',t)}
+function openPop(btn,id,k){closePop();const p=document.createElement('div');p.className='pp '+k;p.dataset.key=k+id;
+ p.innerHTML='<div class="pph"><span>'+(k==='r'?'RARITY':'LANGUAGE')+'</span><button class="ppx" aria-label="Close">✕</button></div><div class="ppg"></div>';
+ p.querySelector('.ppx').onclick=closePop;const g=p.querySelector('.ppg');
+ const items=k==='r'?VT.map(([c,ch,t],i)=>({bit:1<<i,h:`<b class="tv v-${c}">${ch}</b><span>${t}</span>`})):LG.map(([c,t],j)=>({bit:1<<(8+j),h:`<b>${c}</b><span>${t}</span>`}));
+ items.forEach((it,n)=>{const b=document.createElement('button');b.className='chip';b.style.setProperty('--i',n);b.innerHTML=it.h;
+  const sync=()=>b.classList.toggle('on',!!(bits(got[id])&it.bit));sync();
+  b.onclick=e=>{e.stopPropagation();const m=bits(got[id])^it.bit;got[id]=m||true;sync();fillBtn(btn,id,k);save()};g.appendChild(b)});
+ document.body.appendChild(p);const r=btn.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);
+ let y=r.bottom+6,up=false;if(y+h>innerHeight-8){y=Math.max(8,r.top-h-6);up=true}
+ p.style.left=x+'px';p.style.top=y+'px';p.style.transformOrigin=(r.left+r.width/2-x)+'px '+(up?'100%':'0');pop=p}
+function vIcons(id){const w=document.createElement('div');w.className='ic';
+ [['l'],['r']].forEach(([k])=>{const b=document.createElement('button');b.className='cb cb-'+k;fillBtn(b,id,k);b.onclick=e=>{e.stopPropagation();pop&&pop.dataset.key===k+id?closePop():openPop(b,id,k)};w.appendChild(b)});return w}
+document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&!e.target.closest('.cb')){closePop();swallow=true;setTimeout(()=>swallow=false,400)}});
+document.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+addEventListener('resize',closePop);addEventListener('scroll',closePop,true);
+function sparks(d){for(let i=0;i<7;i++){const s=document.createElement('i');s.className='spk';s.textContent='✦';const a=i/7*6.283+Math.random()*.5,r=26+Math.random()*16;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');d.appendChild(s)}}
+const GN=['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar & Hisui','Paldea'];let statsOn=false;
+function renderStats(){const own=V.filter(s=>got[s.id]),n=own.length,T=V.length,pc=(a,b)=>(b?Math.round(a/b*1000)/10:0)+'%',
+ bar=(a,b)=>`<div class="sbar"><i style="width:${b?a/b*100:0}%"></i></div>`,
+ row=(l,a,b)=>`<div class="srow"><span>${l}</span><span class="sv">${a}/${b} · ${pc(a,b)}</span>${bar(a,b)}</div>`,
+ has=(s,i)=>typeof got[s.id]==='number'&&!!(got[s.id]&(1<<i));
+ const types=VT.map(([k,ch,t],i)=>{const c=own.filter(s=>has(s,i)).length;return `<div class="srow"><span><b class="tv v-${k}">${ch}</b>${t}</span><span class="sv">${c}</span>${bar(c,n)}</div>`}).join('');
+ const untag=own.filter(s=>!(bits(got[s.id])&15)).length;
+ const lg=LG.map(([c,t],j)=>[c,t,own.filter(s=>bits(got[s.id])&(1<<(8+j))).length]).filter(x=>x[2]),nol=own.filter(s=>!(bits(got[s.id])>>8)).length;
+ const langP='<div class="panel"><h3>▌ LANGUAGES</h3>'+(lg.length?lg.map(([c,t,k])=>`<div class="srow"><span><b>${c}</b> ${t}</span><span class="sv">${k}</span>${bar(k,n)}</div>`).join('')+`<div class="srow"><span>No language set</span><span class="sv">${nol}</span></div>`:'<div class="mut">No languages tagged yet</div>')+'</div>';
+ const gens=[...new Set(V.map(s=>s.gen))].sort((a,b)=>a-b).map(g=>{const l=V.filter(s=>s.gen===g);return row(`Gen ${g} · ${GN[g]}`,l.filter(s=>got[s.id]).length,l.length)}).join('');
+ const cats=[['base','Pokédex species'],...CATS.map(c=>[c[0],c[1].split(' (')[0]])].map(([k,l])=>{const x=V.filter(s=>s.cat===k);return x.length?row(l,x.filter(s=>got[s.id]).length,x.length):''}).join('');
+ $('stbody').innerHTML=`<div class="stgrid"><div class="panel"><h3>▌ COLLECTION · SLOT ${B.cur+1}</h3><div class="big">${pc(n,T)}</div><div class="mut" style="margin-bottom:4px">${n} of ${T} cards</div>${bar(n,T)}</div><div class="panel"><h3>▌ CARD TYPES</h3>${types}<div class="srow"><span>No type tagged</span><span class="sv">${untag}</span></div></div>${langP}<div class="panel"><h3>▌ BY GENERATION</h3>${gens}</div><div class="panel"><h3>▌ BY CATEGORY</h3>${cats}</div></div>`}
+function renderBinder(){closePop();compute();const cols=B.cols,PER=cols*B.rows,CAP=B.total,np=Math.max(Math.ceil(V.length/PER),Math.ceil(CAP/PER));
+ page=Math.min(Math.max(page,-1),np-1);$('binder').style.setProperty('--cols',cols);$('binder').style.setProperty('--cv',B.color);$('binder').style.setProperty('--rows',B.rows);$('b-name').textContent=B.name+' · '+genLabel(B.gens);
+ const g=$('grid');g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.innerHTML='';
+ for(let k=0;k<PER;k++){const i=page*PER+k,s=V[i],d=document.createElement('div');
+  if(!s){d.className='cell empty'+(i>=CAP?' over':'');d.innerHTML=`<div class="n"><span>#${i+1}</span></div><div class="nm">empty</div>`;g.appendChild(d);continue}
+  d.className='cell '+s.cat+(got[s.id]?' got':'')+(i>=CAP?' over':'')+(hl===s.id?' hl':'');
+  d.innerHTML=`<div class="n"><span>${s.cat==='base'?'#'+pad(s.dex):s.tag}</span><span>slot ${i+1}</span></div><div class="nm"></div>`;
+  d.querySelector('.nm').textContent=s.name;
+  if(st.set.img){const im=document.createElement('img');im.className='pk';im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';const f=fid(s);im.onerror=()=>{if(im.dataset.fb||f===s.dex)im.remove();else{im.dataset.fb=1;setSprite(im,SP+s.dex+'.png')}};setSprite(im,SP+f+'.png');d.appendChild(im)}
+  d.title=`Page ${page+1}, row ${Math.floor(k/cols)+1}, column ${k%cols+1}`;
+  if(got[s.id])d.insertBefore(vIcons(s.id),d.querySelector('.nm'));
+  if(justGot===s.id){d.classList.add('pop');sparks(d)}
+  {const ck=cardKey(bi,s.id),cu=CARD.get(ck);
+   if(cu){const showCard=!PREF.has(ck);
+    if(showCard){const ci=document.createElement('img');ci.className='cardpic';ci.alt='';ci.src=cu;d.prepend(ci);d.classList.add('hascard');const pk=d.querySelector('img.pk');if(pk)pk.remove()}
+    const tb=document.createElement('button');tb.className='swb';tb.textContent=showCard?'👾':'🃏';tb.title=showCard?'Show the sprite':'Show the card picture';tb.setAttribute('aria-label',tb.title);
+    tb.onclick=e=>{e.stopPropagation();showCard?PREF.add(ck):PREF.delete(ck);savePref();renderBinder()};d.appendChild(tb)}}
+  longPress(d,()=>openDex(s,i));
+  d.onclick=()=>{if(d._lp&&Date.now()-d._lp<900)return;if(got[s.id])delete got[s.id];else{got[s.id]=true;justGot=s.id}save();renderBinder()};g.appendChild(d)}
+ justGot=null;if(page>=0)statsOn=false;$('ptitle').innerHTML=page<0?'⚙ <span class="pw">Page </span>0':'<span class="pw">Page </span>'+(page+1)+' / '+np;{const z=page<0,sh=$('sheet'),S=$('settings'),G=$('grid');sh.style.minHeight='';S.style.display='none';G.style.display='';const h=sh.offsetHeight;S.style.display=z?'':'none';G.style.display=z?'none':'';if(z&&h)sh.style.minHeight=h+'px'}
+ $('settings').classList.toggle('statsmode',statsOn);if(statsOn)renderStats();
+ $('tot').textContent=V.length;slotsUI();const diff=CAP-V.length;
+ $('spare').innerHTML=diff>=0?`<b>${diff}</b> spare of ${CAP}`:`<b class="bad">${-diff} over capacity (${CAP})</b>`;
+ $('gotc').textContent=V.filter(s=>got[s.id]).length+' / '+V.length;
+ $('warn').textContent=(dexN!==1025?`Note: base species count is ${dexN} (expected 1025). `:'')+(diff<0?`Slots past #${CAP} have a red dashed outline. Turn off a form group in ⚙ Binder to fit.`:'');
+ const ov=$('ov');ov.innerHTML='';
+ for(let p=0;p<np;p++){const sl=V.slice(p*PER,p*PER+PER),done=sl.filter(s=>got[s.id]).length,b=document.createElement('button');b.textContent=p+1;if(p===page)b.className='cur';
+  b.innerHTML+=`<i style="width:${sl.length?done/sl.length*100:0}%"></i>`;b.title=sl.length?`${sl[0].name} → ${sl[sl.length-1].name}`:'empty';
+  b.onclick=()=>{flipTo(p);scrollTo(0,0)};ov.appendChild(b)}
+ search()}
+function slotsUI(){const sl=$('slots'),cp=$('cpto');sl.innerHTML='';cp.innerHTML='';
+ for(let i=0;i<5;i++){const n=V.filter(s=>B.d[i][s.id]).length,b=document.createElement('button');b.className='slotb'+(i===B.cur?' cur':'');b.innerHTML=`<span class="sn">${i+1}</span><span class="sc">${n}</span><i style="width:${V.length?n/V.length*100:0}%"></i>`;b.title='Save slot '+(i+1)+': '+n+' collected';
+  b.onclick=()=>{B.cur=i;got=B.d[i];save();renderBinder()};sl.appendChild(b);
+  if(i!==B.cur){const o=document.createElement('option');o.value=i;o.textContent='Slot '+(i+1);cp.appendChild(o)}}}
+let supp=false;
+function search(){const q=$('q').value.trim().toLowerCase(),r=$('res'),PER=B.cols*B.rows;r.innerHTML='';if(!q||supp)return;
+ V.map((s,i)=>({s,i})).filter(o=>o.s.name.toLowerCase().includes(q)||('#'+pad(o.s.dex)).includes(q)).slice(0,30).forEach(({s,i})=>{
+  const p=Math.floor(i/PER),k=i%PER,b=document.createElement('button');
+  b.textContent=`${s.cat==='base'?'#'+pad(s.dex)+' ':''}${s.name} — page ${p+1}, row ${Math.floor(k/B.cols)+1}, col ${k%B.cols+1} (slot ${i+1})`;
+  b.onclick=()=>{supp=true;flipTo(p);hl=s.id;renderBinder();$('binder').scrollIntoView({behavior:'smooth',block:'start'})};r.appendChild(b)})}
+$('q').oninput=()=>{supp=false;search()};
+$('b-opt').onclick=()=>openDlg(bi,true);$('b-stats').onclick=()=>{statsOn=true;renderBinder()};$('st-back').onclick=()=>{statsOn=false;renderBinder()};
+let zf=900,zb=1000;
+const npg=()=>{compute();const PER=B.cols*B.rows;return Math.max(Math.ceil(V.length/PER),Math.ceil(B.total/PER))};
+function flipTo(t){const o=page;t=Math.min(Math.max(t,-1),npg()-1);hl=null;if(t===o)return;
+ const dir=t>o?1:-1,sh=$('sheet');if(o>=0&&sh.offsetHeight)window.GH=sh.offsetHeight;
+ const mk=cls=>{const l=sh.cloneNode(true);l.removeAttribute('id');l.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));l.className='sheet leaf '+cls;l.style.zIndex=cls==='un'?1:cls==='fn'?--zf:++zb;if(cls!=='un'){const end=()=>l.remove();l.onanimationend=end;setTimeout(end,700)}sh.parentNode.appendChild(l);return l};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){page=t;renderBinder();return}
+ if(dir>0){mk('fn');page=t;renderBinder()}else{const u=mk('un');page=t;renderBinder();const f=mk('fp'),r=()=>u.remove();f.addEventListener('animationend',r);setTimeout(r,700)}}
+const nav=d=>flipTo(page+d);
+$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+{let sx=0,sy=0,t0=0,ok=false;const P=$('binder');
+ P.addEventListener('touchstart',e=>{ok=e.touches.length===1&&!e.target.closest('.bt,.pp,input,select,textarea');if(ok){sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now()}},{passive:true});
+ P.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<700)nav(dx<0?1:-1)},{passive:true});
+ P.addEventListener('touchcancel',()=>{ok=false},{passive:true})}
+$('first').onclick=()=>flipTo(-1);$('last').onclick=()=>flipTo(1e9);
+let rc=0;$('reset').onclick=function(){if(!rc){this.textContent='Clear slot '+(B.cur+1)+'? Click again';rc=setTimeout(()=>{rc=0;this.textContent='Clear this slot'},3000)}else{clearTimeout(rc);rc=0;this.textContent='Clear this slot';B.d[B.cur]={};got=B.d[B.cur];save();renderBinder()}};
+let cc=0;$('cp').onclick=function(){const t=+$('cpto').value;if(!cc){this.textContent='Overwrite slot '+(t+1)+'? Click again';cc=setTimeout(()=>{cc=0;this.textContent='Copy'},3000)}else{clearTimeout(cc);cc=0;this.textContent='Copy';B.d[t]=Object.assign({},got);save();renderBinder()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('s-bind').hidden||!$('dlg').hidden||!$('scan').hidden||!$('dex').hidden)return;if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)});
+
+/* ---------- card scanner: camera/photo -> read text (Tesseract OCR) -> match a Pokémon name in the card's language ---------- */
+const NK=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
+const SPEC=ALL.filter(s=>s.cat==='base').map(s=>({dex:s.dex,name:s.name,k:NK(s.name)})),SPD=new Map(SPEC.map(s=>[s.dex,s]));
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j]}if(mn>max)return max+1;p=c}return p[b.length]}
+
+/* scan languages: OCR model, name lists to match, and the binder language tag it implies */
+const SL={lat:{ocr:'eng',lab:'English / European'},chs:{ocr:'chi_sim',src:['zhS'],tag:'ZH-CN',lab:'Simplified Chinese'},cht:{ocr:'chi_tra',src:['zhT'],tag:'ZH-TW',lab:'Traditional Chinese'},jpn:{ocr:'jpn',src:['ja','ja2'],tag:'JP',lab:'Japanese'},kor:{ocr:'kor',src:['ko'],tag:'KO',lab:'Korean'}};
+const LATTAG={en:'EN',fr:'FR',de:'DE',es:'ES',it:'IT'};
+let scLang=ls('dexbinder_scanlang');if(!SL[scLang])scLang='lat';
+
+/* official names in other languages (PokeAPI species names), downloaded once and kept on the device */
+const NAMES_URL=['https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv','https://cdn.jsdelivr.net/gh/PokeAPI/pokeapi@master/data/v2/csv/pokemon_species_names.csv'];
+const NLID={1:'ja',11:'ja2',3:'ko',4:'zhT',12:'zhS',5:'fr',6:'de',7:'es',8:'it'};
+let NM=null,nmP=null;const DC={};
+try{const c=JSON.parse(ls('dexbinder_names_v1')||'null');if(c&&c.zhS&&c.zhS[25])NM=c}catch(e){}
+function loadNames(){if(NM)return Promise.resolve(NM);if(nmP)return nmP;
+ nmP=(async()=>{for(const u of NAMES_URL){try{const r=await fetch(u);if(!r.ok)continue;const t=await r.text(),o={};Object.values(NLID).forEach(k=>o[k]=[]);
+   t.split('\n').forEach(line=>{const m=line.match(/^(\d+),(\d+),("(?:[^"]|"")*"|[^,]*)/);if(!m)return;const k=NLID[m[2]],d=+m[1];if(!k||d<1||d>1025)return;o[k][d]=m[3].replace(/^"|"$/g,'').replace(/""/g,'"').trim()});
+   if(o.zhS[25]&&o.fr[4]){NM=o;for(const k in DC)delete DC[k];try{localStorage.setItem('dexbinder_names_v1',JSON.stringify(o))}catch(e){}return NM}}catch(e){}}
+  nmP=null;throw new Error('names')})();return nmP}
+function dictFor(mode){if(DC[mode])return DC[mode];let out=[];
+ if(mode==='lat'){const m=new Map(),add=(dex,name,lg)=>{if(!name)return;const k=NK(name);if(k.length<3)return;const key=dex+'|'+k;let e=m.get(key);if(!e)m.set(key,e={dex,k,name,lgs:[]});if(!e.lgs.includes(lg))e.lgs.push(lg)};
+  SPEC.forEach(s=>add(s.dex,s.name,'en'));if(NM)['fr','de','es','it'].forEach(lg=>NM[lg].forEach((n,d)=>add(d,n,lg)));out=[...m.values()]}
+ else if(NM)SL[mode].src.forEach(lg=>NM[lg].forEach((n,d)=>{if(n)out.push({dex:d,k:n.replace(/\s+/g,''),name:n,lgs:[lg]})}));
+ if(mode==='lat'||NM)DC[mode]=out;return out}
+
+/* matching */
+const SKIP=/evolves|evolve from|évolue|entwickelt|evoluciona|si evolve|进化|進化|진화/i;
+const FK=[['A',/alola|阿罗拉|阿羅拉|アローラ|알로라/i],['G',/galar|伽勒尔|伽勒爾|ガラル|가라르/i],['H',/hisui|洗翠|ヒスイ|히스이/i],['P',/paldea|帕底亚|帕底亞|パルデア|팔데아/i],['PR',/primal|原始|ゲンシ|원시/i],['M',/\bm[eé]ga\b|超级|超級|メガ|메가/i]];
+function formOf(t){for(const [c,r] of FK)if(r.test(t)){if(c!=='M')return c;const x=t.match(/[\s\p{Script=Han}\p{Script=Katakana}\p{Script=Hangul}]([XYZ])(?=\s|$|ex|EX)/u);return x?'M'+x[1]:'M'}return null}
+function latHits(t,D){t=t.replace(/[-\s](?:ex|gx|v|vmax|vstar|v-union|break|lv\.?\s?x|prime|legend|tag team)(?=\s|$|[^a-z])/gi,' ');const out=[],w=t.split(/\s+/).map(x=>x.replace(/[^\p{L}\p{N}♀♂'.:-]/gu,'')).filter(Boolean);
+ for(let i=0;i<w.length;i++)for(let n=1;n<=3&&i+n<=w.length;n++){const k=NK(w.slice(i,i+n).join(''));if(k.length<3)continue;
+  for(const e of D){const L=e.k.length;if(Math.abs(L-k.length)>2)continue;const mx=L<5?0:L<8?1:2,d=k===e.k?0:mx?lev(k,e.k,mx):1;if(d<=mx)out.push({e,d:d+(n>1?.2:0)})}}return out}
+function cjkHits(t,D){const s=t.replace(/\s+/g,''),out=[];
+ for(const e of D){const L=e.k.length;if(!L||L>s.length)continue;if(s.includes(e.k)){out.push({e,d:0});continue}if(L<3)continue;
+  for(let i=0;i+L<=s.length;i++){let mm=0;for(let j=0;j<L&&mm<2;j++)if(s[i+j]!==e.k[j])mm++;if(mm<2){out.push({e,d:1});break}}}
+ const ex=out.filter(o=>!o.d);return out.filter(o=>!ex.some(x=>x!==o&&x.e.k.length>o.e.k.length&&x.e.k.includes(o.e.k)))}
+function findNames(lines,text,mode){const D=dictFor(mode),cjk=mode!=='lat',maxH=Math.max(1,...lines.map(l=>l.h)),best=new Map();
+ lines.forEach(l=>{if(SKIP.test(l.t))return;const bonus=-.35*(l.h/maxH)+.15*l.y,f=formOf(l.t);
+  (cjk?cjkHits(l.t,D):latHits(l.t,D)).forEach(({e,d})=>{const sc=d/e.k.length+bonus-(cjk?.02*e.k.length:0),o=best.get(e.dex);
+   if(!o||sc<o.sc)best.set(e.dex,{dex:e.dex,sc,d,f,lgs:e.lgs,read:e.name})})});
+ const nm=String(text||'').match(/(?:^|[^A-Za-z])N[oO0º°]\s*[.:]?\s*0*(\d{1,4})(?!\d)/);
+ if(nm){const dx=+nm[1];if(dx>=1&&dx<=1025){const o=best.get(dx);if(o){o.sc-=.4;o.num=1}else best.set(dx,{dex:dx,sc:.2,d:0,f:null,lgs:[],read:'No. '+dx,num:1})}}
+ return [...best.values()].sort((a,b)=>a.sc-b.sc).slice(0,3).map(m=>Object.assign(m,{sp:SPD.get(m.dex)})).filter(m=>m.sp)}
+const mergeM=(a,b)=>{const m=new Map();[...a,...b].forEach(x=>{const o=m.get(x.dex);if(!o||x.sc<o.sc)m.set(x.dex,x)});return [...m.values()].sort((p,q)=>p.sc-q.sc).slice(0,3)};
+function entriesFor(m){const own=V.map((s,i)=>({s,i})).filter(o=>o.s.dex===m.sp.dex);let pick=null;
+ if(m.f)pick=own.find(o=>{const t=o.s.id.split('-')[1]||'';return t===m.f||t==='z'+m.f});
+ return {own,pick:pick||own.find(o=>o.s.cat==='base')||own[0]||null}}
+
+/* card language detection: card-text marker words, simplified vs traditional characters */
+const MK={EN:/\b(weakness|resistance|retreat|basic|stage|evolves|pok[eé]mon power|ability|trainer)\b/gi,FR:/\b(faiblesse|r[eé]sistance|retraite|de base|niveau|talent|[eé]volue)\b/gi,DE:/\b(schw[aä]che|resistenz|r[uü]ckzug|basis|phase|f[aä]higkeit|entwickelt)\b/gi,
+ ES:/\b(debilidad|resistencia|retirada|b[aá]sico|fase|habilidad|evoluciona)\b/gi,IT:/\b(debolezza|resistenza|ritirata|base|fase|abilit[aà]|si evolve)\b/gi,PT:/\b(fraqueza|resist[eê]ncia|recuo|b[aá]sico|habilidade|evolui)\b/gi,NL:/\b(zwakte|weerstand|terugtrekken|basis|vaardigheid)\b/gi};
+const SIMP=/[进宝梦伤对点础阶龙鸟兽虫电颜叶灵击战复术护带]/g,TRAD=/[進寶夢傷對點礎階龍鳥獸蟲電顏葉靈擊戰復術護帶]/g;
+function detectTag(m,mode,text){
+ if(mode==='jpn')return 'JP';if(mode==='kor')return 'KO';
+ if(mode==='chs'||mode==='cht'){const s=(text.match(SIMP)||[]).length,t=(text.match(TRAD)||[]).length;return s>t?'ZH-CN':t>s?'ZH-TW':mode==='chs'?'ZH-CN':'ZH-TW'}
+ let best=null,bn=0;for(const c in MK){const n=(text.match(MK[c])||[]).length;if(n>bn){bn=n;best=c}}
+ const own=m&&m.lgs.length===1?LATTAG[m.lgs[0]]:null;return own||best||(m&&m.lgs.length&&m.lgs.every(l=>l==='en')?'EN':null)}
+
+/* OCR workers (kept: Latin + the last other script). Readers are cached by the browser after the first download. */
+const TJS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';let tjsP=null;const WK=new Map();
+const loadTjs=()=>tjsP||(tjsP=new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src=TJS;s.onload=res;s.onerror=()=>{tjsP=null;rej(new Error('load'))};document.head.appendChild(s)}));
+let OCRDL=[];try{OCRDL=JSON.parse(ls('dexbinder_ocrdl')||'[]')||[]}catch(e){}
+const hasWorker=mode=>WK.has(SL[mode].ocr)&&WK.get(SL[mode].ocr).ready;
+const readerMsg=mode=>hasWorker(mode)?'…':OCRDL.includes(SL[mode].ocr)?' (loading its text reader)…':' (first time: downloading its text reader, can take a minute)…';
+function getWorker(mode){const l=SL[mode].ocr;let o=WK.get(l);if(o)return o.p;
+ for(const [k,v] of WK)if(k!=='eng'&&k!==l){v.p.then(w=>w.terminate()).catch(()=>{});WK.delete(k)}
+ o={ready:false};o.p=loadTjs().then(()=>Tesseract.createWorker(l)).then(w=>{o.ready=true;if(!OCRDL.includes(l)){OCRDL.push(l);try{localStorage.setItem('dexbinder_ocrdl',JSON.stringify(OCRDL))}catch(e){}}return w}).catch(e=>{WK.delete(l);throw e});
+ WK.set(l,o);return o.p}
+async function ocrRead(mode,c,psm){const w=await getWorker(mode);await w.setParameters({tessedit_pageseg_mode:String(psm||11)});const {data}=await w.recognize(c);
+ let lines=(data.lines||[]).map(l=>({t:String(l.text||'').trim(),h:l.bbox?l.bbox.y1-l.bbox.y0:1,y:l.bbox?l.bbox.y0/c.height:0})).filter(l=>l.t);
+ if(!lines.length){const a=String(data.text||'').split('\n').map(t=>t.trim()).filter(Boolean);lines=a.map((t,i)=>({t,h:1,y:i/Math.max(1,a.length)}))}
+ return {lines,text:String(data.text||'')}}
+/* image prep: g = grey + contrast, b = sharp black/white (Otsu), i = inverted black/white (light text on dark art) */
+function prep(src,r,tw,v){const c=document.createElement('canvas'),k=tw/r.w;c.width=Math.max(1,Math.round(r.w*k));c.height=Math.max(1,Math.round(r.h*k));
+ const x=c.getContext('2d');if(v!=='n')x.filter='grayscale(1) contrast(1.35)';x.drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);x.filter='none';
+ if(v==='b'||v==='i'){const im=x.getImageData(0,0,c.width,c.height),d=im.data,hst=new Array(256).fill(0),n=d.length/4;for(let p=0;p<d.length;p+=4)hst[d[p]]++;
+  let sum=0;for(let t=0;t<256;t++)sum+=t*hst[t];let sB=0,wB=0,mx=0,th=128;for(let t=0;t<256;t++){wB+=hst[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hst[t];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)**2;if(b>mx){mx=b;th=t}}
+  for(let p=0;p<d.length;p+=4){let o=d[p]>th?255:0;if(v==='i')o=255-o;d[p]=d[p+1]=d[p+2]=o}x.putImageData(im,0,0)}
+ return c}
+const guideRect=(vw,vh)=>{const h=Math.min(vh*.86,vw*.86*88/63),w=h*63/88;return{x:(vw-w)/2,y:(vh-h)/2,w,h}};
+const grow=(g,W,H)=>{const x=Math.max(0,g.x-g.w*.18),y=Math.max(0,g.y-g.h*.1);return{x,y,w:Math.min(W,g.x+g.w*1.18)-x,h:Math.min(H,g.y+g.h*1.1)-y}};
+const strong=ms=>!!(ms[0]&&(ms[0].num||(ms[0].d===0&&ms[0].sc<-.2)));
+const latinCard=t=>Object.values(MK).reduce((n,r)=>n+(t.match(r)||[]).length,0)>=2;
+async function readAs(mode,src,reg,gen){
+ if(mode!=='lat'&&!NM)await loadNames();
+ const cjk=mode!=='lat',top={x:reg.x,y:reg.y,w:reg.w,h:reg.h*.4};
+ const passes=[[reg,1400,'g',11],[top,1600,'g',6]].concat(cjk?[[top,1800,'b',6],[top,1800,'i',6],[top,1800,'b',11]]:[[top,1600,'b',6]]);
+ let ms=[],raw=[],text='';
+ for(const [r,tw,v,psm] of passes){if(gen!==scanGen)throw new Error('cancelled');
+  const p=await ocrRead(mode,prep(src,r,tw,v),psm);ms=mergeM(ms,findNames(p.lines,p.text,mode));raw=raw.concat(raw.length?['—']:[],p.lines.map(l=>l.t));text+='\n'+p.text;
+  if(strong(ms)||(!cjk&&latinCard(text)&&ms[0]&&ms[0].d===0))break}
+ return {mode,ms,raw,text}}
+
+/* UI */
+let scStream=null,scBusy=false,frozen=false,last=null,scanGen=0;
+const scSt=(t,busy)=>{const e=$('sc-st');e.textContent=t;e.classList.toggle('busy',!!busy)};
+const camHint=()=>scSt('Hold the card inside the frame, roughly, then tap 📸 Scan card.');
+function setSnap(){const s=$('sc-snap');s.hidden=!scStream;s.textContent=frozen?'🔄 Scan again':'📸 Scan card';s.disabled=false}
+function freeze(src){const c=$('sc-still'),cam=$('sc-cam');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);
+ c.hidden=false;cam.hidden=false;cam.classList.add('frozen');frozen=true;setSnap()}
+function clearOut(){$('sc-res').innerHTML='';$('sc-raw').hidden=true}
+function cancelScan(){scanGen++;scBusy=false;$('sc-cam').classList.remove('busy');setSnap()}
+function unfreeze(){cancelScan();const cam=$('sc-cam');frozen=false;last=null;$('sc-still').hidden=true;cam.classList.remove('frozen');clearOut();
+ if(scStream){fitGuide();camHint()}else{cam.hidden=true;scSt('Take or choose a photo of the card.')}setSnap()}
+/* the camera box is a fixed 3:4 window; the video fills it (cropped), so the guide and the captured area are worked out on the visible part */
+function visRect(v){const box=$('sc-cam'),A=box.clientWidth/Math.max(1,box.clientHeight),vw=v.videoWidth,vh=v.videoHeight;
+ if(vw/vh>A){const w=vh*A;return{x:(vw-w)/2,y:0,w,h:vh}}const h=vw/A;return{x:0,y:(vh-h)/2,w:vw,h}}
+function fitGuide(){const box=$('sc-cam'),bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;const g=guideRect(bw,bh),G=$('sc-g');G.style.width=g.w/bw*100+'%';G.style.height=g.h/bh*100+'%'}
+addEventListener('resize',()=>{if(!$('scan').hidden)fitGuide()});
+async function openScan(){if(!B)return;closePop();compute();cancelScan();$('scan').hidden=false;frozen=false;last=null;$('sc-still').hidden=true;$('sc-cam').classList.remove('frozen','busy');clearOut();setSnap();
+ const dl=$('sc-dl');dl.innerHTML='';V.forEach(s=>{const o=document.createElement('option');o.value=s.name;dl.appendChild(o)});
+ const md=navigator.mediaDevices;
+ if(md&&md.getUserMedia){scSt('Starting camera…',1);
+  try{scStream=await md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440},aspectRatio:{ideal:4/3}},audio:false});
+   if($('scan').hidden){scStream.getTracks().forEach(t=>t.stop());scStream=null;return}
+   const v=$('sc-v');v.srcObject=scStream;v.onloadedmetadata=fitGuide;v.play().catch(()=>{});$('sc-cam').hidden=false;fitGuide();setSnap();if(!frozen)camHint()}
+  catch(e){scSt((e&&e.name==='NotAllowedError'?'Camera permission was denied.':'No camera available here.')+' Use 🖼 Photo / image instead.')}}
+ else scSt('The live camera needs the site to be on https. Use 🖼 Photo / image instead.');
+ if(!NATIVE)paddle('main').catch(()=>{});loadNames().catch(()=>{})}
+function closeScan(){cancelScan();$('scan').hidden=true;if(scStream){scStream.getTracks().forEach(t=>t.stop());scStream=null}$('sc-v').srcObject=null;$('sc-cam').hidden=true;$('sc-cam').classList.remove('frozen','busy');frozen=false;last=null;setSnap();renderBinder()}
+
+/* ---------- better text readers: Google ML Kit inside the Android app, PaddleOCR on the website; Tesseract stays as the fallback ---------- */
+const NATIVE=!!(window.AndroidOcr&&AndroidOcr.read);
+const NMODES={lat:['lat'],zh:['chs','cht'],ja:['jpn'],ko:['kor']};
+const natCb=new Map();window.__ocrDone=(id,res)=>{const f=natCb.get(id);if(f){natCb.delete(id);f(res)}};
+function nativeOcr(c,scripts){return new Promise((res,rej)=>{const id='o'+Date.now()+'_'+Math.random().toString(36).slice(2);
+ natCb.set(id,res);setTimeout(()=>{if(natCb.delete(id))rej(new Error('timeout'))},45000);
+ try{AndroidOcr.read(id,c.toDataURL('image/jpeg',.92),scripts||'')}catch(e){natCb.delete(id);rej(e)}})}
+const natRead=(o,H)=>({lines:(o.lines||[]).map(l=>({t:String(l.t||'').trim(),h:+l.h||1,y:(+l.y||0)/H})).filter(l=>l.t),text:String(o.text||'')});
+
+const PPU='https://cdn.jsdelivr.net/npm/ppu-paddle-ocr@6.0.0/web/+esm';const PPS={};let ppMod=null,ppFail=false;
+let PPDL=[];try{PPDL=JSON.parse(ls('dexbinder_ppdl')||'[]')||[]}catch(e){}
+function paddle(kind){if(PPS[kind])return PPS[kind];
+ PPS[kind]=(async()=>{const m=ppMod||(ppMod=await import(PPU));const preset=kind==='ko'?m.V5_KOREAN_MOBILE_MODEL:m.V5_MOBILE_MODEL;
+  const s=new m.PaddleOcrService(preset?{model:preset}:{});await s.initialize();
+  if(!PPDL.includes(kind)){PPDL.push(kind);try{localStorage.setItem('dexbinder_ppdl',JSON.stringify(PPDL))}catch(e){}}return s})()
+  .catch(e=>{delete PPS[kind];if(kind==='main')ppFail=true;throw e});return PPS[kind]}
+function ppLines(res,H){const out=[];
+ const walk=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}
+  const b=o.box||o.bbox||o.rect;if(typeof o.text==='string'&&b&&typeof b==='object'){const y=b.y!=null?b.y:b.y0!=null?b.y0:b.top||0,h=b.height!=null?b.height:(b.y1!=null&&b.y0!=null?b.y1-b.y0:1);
+   if(o.text.trim())out.push({t:o.text.trim(),h:Math.max(1,h),y:y/H,x:b.x!=null?b.x:b.x0||0});return}
+  for(const k in o)if(k!=='text')walk(o[k])};
+ walk(res);
+ out.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const text=out.length?out.map(l=>l.t).join('\n'):String(res&&res.text||'');
+ const lines=out.length?out:text.split('\n').map(t=>t.trim()).filter(Boolean).map((t,i,a)=>({t,h:1,y:i/Math.max(1,a.length)}));
+ return {lines,text}}
+async function paddleRead(kind,c){const s=await paddle(kind),r=await s.recognize(c,{flatten:true});return ppLines(r,c.height)}
+const ppMsg=k=>PPDL.includes(k)?'…':' (first time: downloading the reader, about 20 MB)…';
+
+async function runScan(force){if(!last)return;cancelScan();const gen=scanGen,{src,reg}=last,cam=$('sc-cam');scBusy=true;clearOut();cam.classList.add('busy');setSnap();
+ const top={x:reg.x,y:reg.y,w:reg.w,h:reg.h*.4},C=[],stale=()=>gen!==scanGen;let err=false;
+ const ok=m=>!force||m===force;
+ const consider=(mode,rd,engine)=>{if(!ok(mode))return;C.push({mode,ms:findNames(rd.lines,rd.text,mode),raw:rd.lines.map(l=>l.t),text:rd.text,engine})};
+ const best=()=>C.filter(c=>c.ms[0]).sort((a,b)=>a.ms[0].sc-b.ms[0].sc)[0];
+ const done=()=>{const b=best();return !!(b&&strong(b.ms))};
+ try{if(!NM)await loadNames().catch(()=>{});if(stale())return;
+  if(NATIVE){const want=Object.keys(NMODES).filter(k=>NMODES[k].some(ok)).join(',');
+   for(const [r,lab] of [[reg,'Reading the card…'],[top,'Taking a closer look at the name…']]){scSt(lab,1);
+    let res;try{res=await nativeOcr(prep(src,r,r===reg?1600:1800,'n'),want)}catch(e){err=true;break}if(stale())return;
+    const H=+res.H||1;for(const k in NMODES)if(res[k]&&!res[k].error)NMODES[k].forEach(m=>consider(m,natRead(res[k],H),'Google ML Kit'));
+    if(done())break}}
+  else if(!ppFail&&(!force||force!=='kor')){
+   try{for(const [r,lab] of [[reg,'Reading the card'],[top,'Taking a closer look at the name']]){scSt(lab+(r===reg?ppMsg('main'):'…'),1);
+     const rd=await paddleRead('main',prep(src,r,r===reg?1280:1600,'n'));if(stale())return;
+     ['lat','chs','cht','jpn'].forEach(m=>consider(m,rd,'PaddleOCR'));if(done())break}}
+   catch(e){if(stale())return;err=true}}
+  if(!NATIVE&&!done()&&!ppFail&&ok('kor')&&(force==='kor'||!C.some(c=>latinCard(c.text)))){
+   try{scSt('Trying Korean'+ppMsg('ko'),1);const rd=await paddleRead('ko',prep(src,reg,1280,'n'));if(stale())return;consider('kor',rd,'PaddleOCR')}catch(e){if(stale())return}}
+  /* Tesseract: always available as a fallback (and for accented European names) */
+  if(!done()&&(!NATIVE||!C.length)){
+   const tOrder=force?[force]:(C.length?['lat']:[...new Set([scLang,'lat','chs','jpn','cht','kor'])]);
+   for(const mode of tOrder){scSt('Double-checking with the backup reader ('+SL[mode].lab+')'+readerMsg(mode),1);
+    let r;try{r=await readAs(mode,src,reg,gen)}catch(e){if(stale())return;err=true;continue}if(stale())return;
+    C.push(Object.assign(r,{engine:'Tesseract'}));if(done())break;if(!force&&mode==='lat'&&latinCard(r.text)&&C.length>1)break}}}
+ finally{if(!stale()){scBusy=false;cam.classList.remove('busy');setSnap()}}
+ if(stale())return;
+ const b=best()||C[0];
+ if(!b){scSt('Could not load a text reader. Check the internet connection and try again.');return}
+ if(b.ms[0]){scLang=b.mode;try{localStorage.setItem('dexbinder_scanlang',scLang)}catch(e){}}
+ $('sc-txt').textContent=b.raw.join('\n')||'(nothing)';$('sc-raw').hidden=false;showResult(b,err&&!b.ms[0])}
+
+const field=(lab,el)=>{const f=document.createElement('label');f.className='fld';const s=document.createElement('span');s.textContent=lab;f.append(s,el);return f};
+function showResult(res,err){const r=$('sc-res'),PER=B.cols*B.rows;r.innerHTML='';
+ if(!res.ms.length){scSt('Couldn\'t recognise this card'+(err?' (a text reader failed to load)':'')+'. Tap 🔄 Scan again, try reading it as a specific language, or pick the Pokémon yourself:');
+  const t=document.createElement('div');t.className='cand';const row=document.createElement('div');row.className='row';
+  Object.keys(SL).forEach(k=>{const b=document.createElement('button');b.textContent=SL[k].lab;b.onclick=()=>runScan(k);row.appendChild(b)});
+  t.append(field('Read it as',row));r.appendChild(t);editor(null,res,r,PER);return}
+ editor(res.ms[0],res,r,PER)}
+function editor(m,res,r,PER){const c=document.createElement('div');c.className='cand best';r.appendChild(c);
+ let cur=m?entriesFor(m).pick:null,rar=0,dirty=true;
+ const h=document.createElement('div');h.className='cn';const rd=document.createElement('div');rd.className='mut rd';
+ if(m)rd.textContent=(m.read.startsWith('No. ')?'Read the Pokédex number':'Read “'+m.read+'”'+(m.num?' + Pokédex number':''))+' · '+SL[res.mode].lab+(res.engine?' · read by '+res.engine:'');
+ const inp=document.createElement('input');inp.setAttribute('list','sc-dl');inp.placeholder='Type a Pokémon name…';inp.autocomplete='off';
+ const alts=document.createElement('div');alts.className='row alts';
+ const lang=document.createElement('select');[['','— not set —'],...LG].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=v?v+' · '+t:t;lang.appendChild(o)});
+ lang.value=(m&&detectTag(m,res.mode,res.text))||'';
+ const rg=document.createElement('div');rg.className='rgrid';
+ VT.forEach(([k,ch,t],i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.style.setProperty('--i',i);b.innerHTML=`<b class="tv v-${k}">${ch}</b><span></span>`;b.lastChild.textContent=t;
+  b.onclick=()=>{rar^=1<<i;b.classList.toggle('on',!!(rar&1<<i));dirty=true;upd()};rg.appendChild(b)});
+ const info=document.createElement('div');info.className='mut';const row=document.createElement('div');row.className='row';
+ const add=document.createElement('button'),gt=document.createElement('button');add.className='add';gt.textContent='Go to pocket';row.append(add,gt);
+ const upd=()=>{const ok=!!cur;h.textContent=ok?'#'+pad(cur.s.dex)+' '+cur.s.name:(m?'#'+pad(m.sp.dex)+' '+m.sp.name:'Pick the Pokémon');
+  if(document.activeElement!==inp)inp.value=ok?cur.s.name:'';
+  if(ok){const p=Math.floor(cur.i/PER),k=cur.i%PER,g=got[cur.s.id];info.textContent=`Page ${p+1} · row ${Math.floor(k/B.cols)+1}, col ${k%B.cols+1} · slot ${cur.i+1}`+(g?' · already collected':'');
+   add.disabled=!dirty;add.textContent=!dirty?'✓ Saved':g?'✓ Update card':'＋ Add to binder'}
+  else{info.textContent=m?'Not in this binder. Check its generations in ⚙ Binder options, or pick another Pokémon.':'';add.disabled=true;add.textContent='＋ Add to binder'}
+  gt.disabled=!ok;pcUpd()};
+ const setCur=o=>{cur=o;dirty=true;if(cur){const g=bits(got[cur.s.id]);rar=g&15;rg.querySelectorAll('.chip').forEach((b,i)=>b.classList.toggle('on',!!(rar&1<<i)))}upd()};
+ inp.onchange=()=>{const q=inp.value.trim().toLowerCase(),i=V.findIndex(s=>s.name.toLowerCase()===q);if(i>=0)setCur({s:V[i],i});else upd()};
+ const others=(res.ms||[]).slice(1).map(x=>entriesFor(x).pick).filter(Boolean);
+ if(m){const own=entriesFor(m).own;own.filter(o=>!cur||o.i!==cur.i).slice(0,6).forEach(o=>others.push(o))}
+ const seen=new Set(cur?[cur.i]:[]);for(let k=others.length-1;k>=0;k--){if(seen.has(others[k].i))others.splice(k,1);else seen.add(others[k].i)}
+ others.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.s.name;b.onclick=()=>setCur(o);alts.appendChild(b)});
+ lang.onchange=()=>{dirty=true;upd()};
+ const shot=last,pcl=document.createElement('label');pcl.className='pcb';const pcb=document.createElement('input');pcb.type='checkbox';const pct=document.createElement('span');pcl.append(pcb,pct);
+ const pcUpd=()=>{pct.textContent=cur&&CARD.has(cardKey(bi,cur.s.id))?'📸 Save the card picture (replaces the saved one)':'📸 Save the card picture';pcl.hidden=!shot||!SC.db};
+ pcb.onchange=()=>{dirty=true;upd()};
+ add.onclick=async()=>{if(!cur)return;const t=cur,j=LG.findIndex(x=>x[0]===lang.value),v=bits(got[t.s.id])|rar|(j>=0?1<<(8+j):0);got[t.s.id]=v||true;save();
+  let pic=false;if(pcb.checked&&shot){add.disabled=true;const bl=await cardBlob(shot);if(bl){await setCardPic(cardKey(bi,t.s.id),bl);pic=true;pcb.checked=false}}
+  dirty=false;upd();scSt('Saved '+t.s.name+(lang.value?' ('+lang.value+')':'')+(pic?' with its card picture':'')+'. Tap 🔄 Scan again for the next card.')};
+ gt.onclick=()=>{const t=cur;closeScan();supp=true;flipTo(Math.floor(t.i/PER));hl=t.s.id;renderBinder();$('binder').scrollIntoView({behavior:'smooth',block:'start'})};
+ const rr=document.createElement('div');rr.className='row alts';Object.keys(SL).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=SL[k].lab;b.onclick=()=>runScan(k);rr.appendChild(b)});
+ c.append(h);if(m)c.append(rd);c.append(field('Pokémon',inp));if(others.length)c.append(field('Other matches / forms',alts));c.append(field('Card language',lang),field('Rarity (optional)',rg),pcl,info,row);if(m)c.append(field('Wrong Pokémon? Read the card again as',rr));
+ if(cur)setCur(cur);else upd();
+ scSt(m&&cur?'Detected '+cur.s.name+(lang.value?' · '+LG.find(x=>x[0]===lang.value)[1]+' card':'')+'. Check or edit, then tap Add to binder.':m?'Detected '+m.sp.name+', but it is not in this binder.':$('sc-st').textContent)}
+
+$('scanb').onclick=openScan;$('sc-x').onclick=closeScan;
+$('dx-x').onclick=closeDex;$('dex').addEventListener('click',e=>{if(e.target===$('dex'))closeDex()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dex').hidden)closeDex()});
+$('scan').addEventListener('click',e=>{if(e.target===$('scan'))closeScan()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scan').hidden)closeScan()});
+$('sc-snap').onclick=()=>{if(frozen){unfreeze();return}const v=$('sc-v');if(!v.videoWidth)return;
+ const r=visRect(v),c=document.createElement('canvas');c.width=Math.round(r.w);c.height=Math.round(r.h);c.getContext('2d').drawImage(v,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+ freeze(c);last={src:c,card:guideRect(c.width,c.height),reg:grow(guideRect(c.width,c.height),c.width,c.height)};runScan()};
+$('sc-photo').onclick=()=>$('sc-file').click();
+$('sc-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let bm;
+ try{bm=await createImageBitmap(f)}catch(x){scSt('Could not open that image.');return}
+ const r=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ freeze(c);last={src:c,card:{x:0,y:0,w:c.width,h:c.height},reg:{x:0,y:0,w:c.width,h:c.height}};runScan()};
+route();
+</script></body></html>

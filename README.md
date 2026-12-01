@@ -1,6 +1,8 @@
 # Pokédex Binder
 
-A single-file web app, and an Android app, for planning and tracking a Pokémon TCG binder collection. Open `index.html` in a browser or visit the GitHub Pages site. There's nothing to install or build.
+A single-file web app, and an Android app, for planning and tracking a Pokémon TCG binder collection.
+
+**Use it online:** [pokebinder.org](https://pokebinder.org). There's nothing to install, and your binders stay in your browser.
 
 **Android app:** download the APK from [Releases](https://github.com/YueYaiba/pokedex-binder/releases/latest).
 
@@ -35,7 +37,7 @@ A single-file web app, and an Android app, for planning and tracking a Pokémon 
 ## Running it
 
 - **Locally:** open `index.html` in any modern browser. The live camera needs the page to be served over https (or localhost). Otherwise the scanner uses photos.
-- **GitHub Pages:** in the repository go to *Settings → Pages*, choose *Deploy from a branch*, pick `main` and `/ (root)`, and save.
+- **Online:** [pokebinder.org](https://pokebinder.org), served by GitHub Pages from this repository's `main` branch.
 - **Android:** install the APK from [Releases](https://github.com/YueYaiba/pokedex-binder/releases/latest). The app reads cards on the phone with Google ML Kit, so scanning works offline.
 
 ## Building the Android app

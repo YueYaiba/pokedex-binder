@@ -20,9 +20,11 @@ android {
 
     buildTypes {
         release {
+            // Code shrinking/optimization is off: optimizing only part of the code (androidx/kotlin)
+            // made the release build crash on start (IllegalAccessError in kotlin.collections).
+            // The app is mostly a web page plus ML Kit models, so shrinking saves very little.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }

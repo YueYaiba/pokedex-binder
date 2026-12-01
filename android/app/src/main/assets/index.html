@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#c62828">
 <script>if(window.AndroidBridge||window.AndroidOcr)document.documentElement.classList.add('app')</script>
 <style>
-:root{--op:70%;--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d4d2c8;--reg:#d6e8ff;--mega:#ffe0d2;--za:#eadcff;--form:#d8f3dc;--pat:#fdf0b8;--xf:#ffd9e6;--got:#8fdc9f;--gotbd:#1e8e3e;--acc:#2f5fd0;--bad:#c0392b}
-@media(prefers-color-scheme:dark){:root{--bg:#171716;--fg:#ecebe5;--mut:#a09f97;--card:#23231f;--bd:#3d3c36;--reg:#1d3350;--mega:#4a2a1c;--za:#38294f;--form:#1f4029;--pat:#4a4220;--xf:#4a2634;--got:#1f6b35;--gotbd:#5fd17c;--acc:#7fa6ff;--bad:#ff7b6b}}
+:root{--op:70%;--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d4d2c8;--reg:#d6e8ff;--mega:#ffe0d2;--za:#eadcff;--form:#d8f3dc;--pat:#fdf0b8;--xf:#ffd9e6;--gmx:#ffd3cf;--got:#8fdc9f;--gotbd:#1e8e3e;--acc:#2f5fd0;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#171716;--fg:#ecebe5;--mut:#a09f97;--card:#23231f;--bd:#3d3c36;--reg:#1d3350;--mega:#4a2a1c;--za:#38294f;--form:#1f4029;--pat:#4a4220;--xf:#4a2634;--gmx:#5a1f2a;--got:#1f6b35;--gotbd:#5fd17c;--acc:#7fa6ff;--bad:#ff7b6b}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:900px;margin:0 auto;padding:14px}
@@ -48,7 +48,7 @@ input[type=checkbox]{width:18px;height:18px;padding:0}
 .slotb i{position:absolute;left:0;bottom:0;height:5px;background:var(--gotbd)}
 .grid{display:grid;gap:6px}
 .cell{border:1px solid var(--bd);border-radius:8px;padding:5px 6px;min-height:74px;background:color-mix(in srgb,var(--card) var(--op),transparent);cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.cell.reg{background:color-mix(in srgb,var(--reg) var(--op),transparent)}.cell.mega{background:color-mix(in srgb,var(--mega) var(--op),transparent)}.cell.za{background:color-mix(in srgb,var(--za) var(--op),transparent)}.cell.form{background:color-mix(in srgb,var(--form) var(--op),transparent)}.cell.pat{background:color-mix(in srgb,var(--pat) var(--op),transparent)}.cell.arc,.cell.sil,.cell.gen,.cell.oge{background:color-mix(in srgb,var(--xf) var(--op),transparent)}
+.cell.reg{background:color-mix(in srgb,var(--reg) var(--op),transparent)}.cell.mega{background:color-mix(in srgb,var(--mega) var(--op),transparent)}.cell.za{background:color-mix(in srgb,var(--za) var(--op),transparent)}.cell.form{background:color-mix(in srgb,var(--form) var(--op),transparent)}.cell.pat{background:color-mix(in srgb,var(--pat) var(--op),transparent)}.cell.arc,.cell.sil,.cell.gen,.cell.oge{background:color-mix(in srgb,var(--xf) var(--op),transparent)}.cell.gmx{background:color-mix(in srgb,var(--gmx) var(--op),transparent)}
 .cell.got{background:color-mix(in srgb,var(--got) var(--op),transparent)!important;border-color:var(--gotbd)}
 .cell.got::after{content:"✓";position:absolute;right:6px;bottom:2px;font-size:18px;color:var(--gotbd);font-weight:700}
 .cell .n,.cell .nm{position:relative;z-index:1}
@@ -456,7 +456,7 @@ main:has(#s-bind:not([hidden])){max-width:1500px;padding:8px}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-weight:700}
 .lg span{gap:7px;line-height:1.15}
 .lg .mp{flex:none;width:17px;height:24px;border-radius:4px;border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.2);background:color-mix(in srgb,var(--card) var(--op),transparent);position:relative}
-.lg .mp.reg{background:color-mix(in srgb,var(--reg) var(--op),transparent)}.lg .mp.mega{background:color-mix(in srgb,var(--mega) var(--op),transparent)}.lg .mp.za{background:color-mix(in srgb,var(--za) var(--op),transparent)}.lg .mp.form{background:color-mix(in srgb,var(--form) var(--op),transparent)}.lg .mp.pat{background:color-mix(in srgb,var(--pat) var(--op),transparent)}.lg .mp.arc,.lg .mp.sil,.lg .mp.gen,.lg .mp.oge{background:color-mix(in srgb,var(--xf) var(--op),transparent)}
+.lg .mp.reg{background:color-mix(in srgb,var(--reg) var(--op),transparent)}.lg .mp.mega{background:color-mix(in srgb,var(--mega) var(--op),transparent)}.lg .mp.za{background:color-mix(in srgb,var(--za) var(--op),transparent)}.lg .mp.form{background:color-mix(in srgb,var(--form) var(--op),transparent)}.lg .mp.pat{background:color-mix(in srgb,var(--pat) var(--op),transparent)}.lg .mp.arc,.lg .mp.sil,.lg .mp.gen,.lg .mp.oge{background:color-mix(in srgb,var(--xf) var(--op),transparent)}.lg .mp.gmx{background:color-mix(in srgb,var(--gmx) var(--op),transparent)}
 .lg .mp.got{background:color-mix(in srgb,var(--got) var(--op),transparent);border-color:var(--gotbd);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 0 1px var(--gotbd)}
 .lg .mp.got::after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:var(--gotbd);color:#fff;font-size:8px;font-weight:900;display:grid;place-items:center}
 
@@ -616,8 +616,9 @@ const expand=t=>(t||'').split(';').filter(Boolean).map(x=>{const [lab,sl]=x.spli
 const $=id=>document.getElementById(id);
 const NB=20,LS='dexbinder_v2';
 const GA=[1,2,3,4,5,6,7,8,9],GB=[0,151,251,386,493,649,721,809,905,1025];
-const CATS=[['reg','Regional forms','--reg'],['mega','Megas & Primals','--mega'],['za','Legends Z-A Megas','--za'],['form','Alternate forms (Rotom, Therian, Origin…)','--form'],['pat','Pattern & color variants (Unown, Vivillon…)','--pat'],['arc','Arceus type forms','--xf'],['sil','Silvally type forms','--xf'],['gen','Genesect Drive forms','--xf'],['oge','Ogerpon masks & Terastal forms','--xf']];
-const XM=[['form',FM,'f'],['pat',PM,'p'],['arc',{Arceus:TY},'a'],['sil',{Silvally:TY},'s'],['gen',{Genesect:`Douse Drive=douse;Shock Drive=shock;Burn Drive=burn;Chill Drive=chill`},'g'],['oge',{Ogerpon:`Wellspring Mask=wellspring-mask;Hearthflame Mask=hearthflame-mask;Cornerstone Mask=cornerstone-mask;Teal Mask (Terastal)=teal-mask-terastal;Wellspring Mask (Terastal)=wellspring-mask-terastal;Hearthflame Mask (Terastal)=hearthflame-mask-terastal;Cornerstone Mask (Terastal)=cornerstone-mask-terastal`},'o']];
+const CATS=[['reg','Regional forms','--reg'],['mega','Megas & Primals','--mega'],['za','Legends Z-A Megas','--za'],['form','Alternate forms (Rotom, Therian, Origin…)','--form'],['pat','Pattern & color variants (Unown, Vivillon…)','--pat'],['arc','Arceus type forms','--xf'],['sil','Silvally type forms','--xf'],['gen','Genesect Drive forms','--xf'],['oge','Ogerpon masks & Terastal forms','--xf'],['gmx','Gigantamax forms','--gmx']];
+const GMX='Gigantamax=gmax',GM={Venusaur:GMX,Charizard:GMX,Blastoise:GMX,Butterfree:GMX,Pikachu:GMX,Meowth:GMX,Machamp:GMX,Gengar:GMX,Kingler:GMX,Lapras:GMX,Eevee:GMX,Snorlax:GMX,Garbodor:GMX,Melmetal:GMX,Rillaboom:GMX,Cinderace:GMX,Inteleon:GMX,Corviknight:GMX,Orbeetle:GMX,Drednaw:GMX,Coalossal:GMX,Flapple:GMX,Appletun:GMX,Sandaconda:GMX,Toxtricity:`Gigantamax Amped=amped-gmax;Gigantamax Low Key=low-key-gmax`,Centiskorch:GMX,Hatterene:GMX,Grimmsnarl:GMX,Alcremie:GMX,Copperajah:GMX,Duraludon:GMX,Urshifu:`Gigantamax Single Strike=single-strike-gmax;Gigantamax Rapid Strike=rapid-strike-gmax`};
+const XM=[['form',FM,'f'],['pat',PM,'p'],['arc',{Arceus:TY},'a'],['sil',{Silvally:TY},'s'],['gen',{Genesect:`Douse Drive=douse;Shock Drive=shock;Burn Drive=burn;Chill Drive=chill`},'g'],['oge',{Ogerpon:`Wellspring Mask=wellspring-mask;Hearthflame Mask=hearthflame-mask;Cornerstone Mask=cornerstone-mask;Teal Mask (Terastal)=teal-mask-terastal;Wellspring Mask (Terastal)=wellspring-mask-terastal;Hearthflame Mask (Terastal)=hearthflame-mask-terastal;Cornerstone Mask (Terastal)=cornerstone-mask-terastal`},'o'],['gmx',GM,'x']];
 const ALL=[];let dexN=0;
 D.replace(/\n/g,'').split(',').forEach(s=>{dexN++;const [nm,fl]=s.trim().split('|');
  ALL.push({id:''+dexN,dex:dexN,cat:'base',name:nm,tag:''});
@@ -955,7 +956,7 @@ function slotsUI(){const sl=$('slots'),cp=$('cpto');sl.innerHTML='';cp.innerHTML
   b.onclick=()=>{B.cur=i;got=B.d[i];save();renderBinder()};sl.appendChild(b);
   if(i!==B.cur){const o=document.createElement('option');o.value=i;o.textContent='Slot '+(i+1);cp.appendChild(o)}}}
 let supp=false;
-const LGD=[['base','Pokédex'],['reg','Regional forms'],['mega','Megas & Primals'],['za','Legends Z-A Megas'],['form','Alternate forms'],['pat','Pattern & colour variants'],['arc','Arceus types'],['sil','Silvally types'],['gen','Genesect drives'],['oge','Ogerpon masks']];
+const LGD=[['base','Pokédex'],['reg','Regional forms'],['mega','Megas & Primals'],['za','Legends Z-A Megas'],['form','Alternate forms'],['pat','Pattern & colour variants'],['arc','Arceus types'],['sil','Silvally types'],['gen','Genesect drives'],['oge','Ogerpon masks'],['gmx','Gigantamax forms']];
 function renderSide(){const sd=$('side');if(!sd||getComputedStyle(sd).display==='none')return;
  const PER=B.cols*B.rows,np=Math.max(Math.ceil(V.length/PER),Math.ceil(B.total/PER)),n=V.filter(s=>got[s.id]).length,pc=V.length?n/V.length*100:0;
  $('sd-cov').style.setProperty('--c',B.color);$('sd-name').textContent=B.name;$('sd-meta').textContent=genLabel(B.gens)+' · '+B.cols+'×'+B.rows+' · save slot '+(B.cur+1);

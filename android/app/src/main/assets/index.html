@@ -518,6 +518,11 @@ html.app .sheet .cell:not(.got):hover img.pk{filter:grayscale(1) brightness(.85)
   </div></div>
  <div class="panel"><h3>Offline sprites</h3><div class="mut" id="sp-info"></div><div class="row" style="margin-top:8px"><button id="sp-dl">⬇ Download all sprites for offline use</button></div></div>
  <div class="panel"><h3>Backup</h3><div class="row"><button id="exp">💾 Export backup</button><button id="imp">📂 Import backup</button><input type="file" id="impfile" accept=".json,.zip,application/json,application/zip" hidden><button id="applybk" hidden></button></div><div class="mut" id="bkmsg" style="margin-top:6px"></div></div>
+ <div class="panel"><h3>Sync</h3><div class="mut" style="margin-bottom:8px">Keep binders and card pictures the same on all your devices through your own server.</div>
+  <label class="f">Server address<input id="sy-url" placeholder="http://192.168.1.50:8787" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label class="f">Sync key<input id="sy-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label><input type="checkbox" id="sy-on"> Sync automatically</label>
+  <div class="row" style="margin-top:8px"><button id="sy-now">🔄 Sync now</button></div><div class="mut" id="sy-msg" style="margin-top:6px"></div></div>
 </section>
 
 <section id="s-bind" hidden>
@@ -634,7 +639,7 @@ const migrate=(c,S)=>({name:'My Binder',on:(c&&c.on)?Object.assign({},c.on):unde
 let st;try{st=norm(JSON.parse(ls(LS)||'null'))}catch(e){st=norm(null)}
 if(!ls(LS)){try{const c=JSON.parse(ls('dexbinder_cfg')||'null'),S=JSON.parse(ls('dexbinder_slots')||'null');
  if(c||S){if(c&&c.on)st.set.on=c.on;if(c&&c.img===false)st.set.img=false;st.b[0]=norm({b:[migrate(c,S)]}).b[0]}}catch(e){}}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}syncSoon()};
 let bi=0,B=null,got={},page=0,hl=null,V=[];
 ALL.forEach(s=>{s.gen=GB.findIndex((x,i)=>i>0&&s.dex<=x)});
 const EVO=[[172,25,26],[173,35,36],[174,39,40],[41,42,169],[43,44,45,182],[60,61,62,186],[79,80,199],[81,82,462],[83,865],[95,208],[111,112,464],[440,113,242],[114,465],[116,117,230],[123,212,900],[238,124],[239,125,466],[240,126,467],[439,122,866],[133,134,135,136,196,197,470,471,700],[137,233,474],[446,143],[56,57,979],[236,106,107,237],[108,463],[175,176,468],[298,183,184],[438,185],[190,424],[193,469],[194,195,980],[198,430],[200,429],[360,202],[203,981],[206,982],[207,472],[211,904],[215,461,903],[216,217,901],[220,221,473],[222,864],[234,899],[458,226],[406,315,407],[355,356,477],[433,358],[361,362,478],[280,281,282,475],[299,476],[550,902],[562,563,867],[624,625,983],[52,53,863],[263,264,862],[840,841,842,1011,1019],[884,1018]];
@@ -658,7 +663,7 @@ if(!PK.b){try{fetch('https://pokeapi.co/api/v2/pokemon?limit=3000').then(r=>r.js
 /* ---------- sprite cache: every sprite shown is saved on the device (IndexedDB) so images keep working offline ---------- */
 const SC={db:null,url:new Map(),busy:new Set(),ready:null},CARD=new Map();
 let PREF=new Set();try{PREF=new Set(JSON.parse(ls('dexbinder_cardpref')||'[]'))}catch(e){}
-const savePref=()=>{try{localStorage.setItem('dexbinder_cardpref',JSON.stringify([...PREF]))}catch(e){}};
+const savePref=()=>{try{localStorage.setItem('dexbinder_cardpref',JSON.stringify([...PREF]))}catch(e){}syncSoon()};
 function spriteDb(){return SC.ready||(SC.ready=new Promise(res=>{try{const r=indexedDB.open('dexbinder_sprites',2);
  r.onupgradeneeded=()=>{const db=r.result;['s','c','d'].forEach(n=>{if(!db.objectStoreNames.contains(n))db.createObjectStore(n)})};
  r.onsuccess=()=>{SC.db=r.result;let left=2;const fin=()=>{if(!--left)res(true)};
@@ -670,8 +675,8 @@ const idbGet=(store,key)=>new Promise(res=>{if(!SC.db)return res(null);try{const
 const idbDel=(store,key)=>new Promise(res=>{if(!SC.db)return res(false);try{const t=SC.db.transaction(store,'readwrite');t.objectStore(store).delete(key);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}});
 /* card pictures: one per binder + Pokémon entry; saving again replaces it */
 const cardKey=(b,id)=>b+':'+id;
-async function setCardPic(key,blob){const old=CARD.get(key);await idbPut('c',key,blob);if(old)URL.revokeObjectURL(old);CARD.set(key,URL.createObjectURL(blob));PREF.delete(key);savePref()}
-async function removeCardPic(key){const old=CARD.get(key);await idbDel('c',key);if(old)URL.revokeObjectURL(old);CARD.delete(key);PREF.delete(key);savePref()}
+async function setCardPic(key,blob){const old=CARD.get(key);await idbPut('c',key,blob);if(old)URL.revokeObjectURL(old);CARD.set(key,URL.createObjectURL(blob));PREF.delete(key);savePref();picMark(key)}
+async function removeCardPic(key){const old=CARD.get(key);await idbDel('c',key);if(old)URL.revokeObjectURL(old);CARD.delete(key);PREF.delete(key);savePref();picMark(key,1)}
 function removeBinderPics(b){return Promise.all([...CARD.keys()].filter(k=>k.startsWith(b+':')).map(removeCardPic))}
 async function saveSprite(u){if(SC.url.has(u))return true;if(SC.busy.has(u))return false;SC.busy.add(u);
  try{const r=await fetch(u);if(!r.ok)return false;const b=await r.blob();if(!b.size)return false;
@@ -1237,4 +1242,87 @@ $('sc-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
  const r=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
  freeze(c);last={src:c,card:{x:0,y:0,w:c.width,h:c.height},reg:{x:0,y:0,w:c.width,h:c.height}};runScan()};
 route();
+
+/* ---------- sync with your own server: same binders and card pictures on every device ---------- */
+var SY={cfg:{url:'',token:'',on:false},t:0,busy:false,again:false,applying:false};
+try{Object.assign(SY.cfg,JSON.parse(ls('dexbinder_sync')||'{}'))}catch(e){}
+var PMETA={};try{PMETA=JSON.parse(ls('dexbinder_picmeta')||'{}')||{}}catch(e){}
+const savePMeta=()=>{try{localStorage.setItem('dexbinder_picmeta',JSON.stringify(PMETA))}catch(e){}};
+const saveSyCfg=()=>{try{localStorage.setItem('dexbinder_sync',JSON.stringify(SY.cfg))}catch(e){}};
+function picMark(k,del){if(!SY||SY.applying)return;PMETA[k]=del?{t:Date.now(),del:1}:{t:Date.now()};savePMeta();syncSoon()}
+function syncSoon(ms){if(!SY||SY.applying||!SY.cfg.on||!SY.cfg.url)return;clearTimeout(SY.t);SY.t=setTimeout(()=>{SY.t=0;syncNow()},ms==null?1500:ms)}
+const syMsg=t=>{const e=$('sy-msg');if(e)e.textContent=t};
+const syDone=t=>syMsg(t+' · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isObj=x=>x!==null&&typeof x==='object';
+/* 3-way merge: keep what changed on this device and what changed on the server since the last sync (this device wins a true clash) */
+function merge3(b,l,r){if(jeq(l,r))return l;if(jeq(l,b))return r;if(jeq(r,b))return l;
+ const A=Array.isArray(l);
+ if(isObj(l)&&isObj(r)&&A===Array.isArray(r)&&(!A||l.length===r.length)){const bb=isObj(b)&&Array.isArray(b)===A?b:(A?[]:{});
+  if(A)return l.map((x,i)=>merge3(bb[i],x,r[i]));
+  const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=merge3(bb[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+ return l}
+const mergeMeta=(a,b)=>{const o=Object.assign({},a);for(const k in b)if(b[k]&&(!o[k]||b[k].t>o[k].t))o[k]=b[k];return o};
+const docLocal=()=>({st:JSON.parse(JSON.stringify(st)),pref:Object.fromEntries([...PREF].map(k=>[k,1]))});
+async function api(p,o={}){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+ try{const r=await fetch(SY.cfg.url+p,Object.assign({},o,{signal:ac.signal,headers:Object.assign({Authorization:'Bearer '+SY.cfg.token},o.headers||{})}));
+  if(r.status===401)throw new Error('key');return r}finally{clearTimeout(tm)}}
+const uiBusy=()=>[...document.querySelectorAll('.dlg')].some(d=>!d.hidden)||!!pop;
+function refreshView(){if(!$('s-bind').hidden){B=st.b[bi];if(!B){go('menu');return}got=B.d[B.cur];renderBinder()}
+ else if(!$('s-set').hidden)renderSet();else renderMenu()}
+async function syncNow(manual){
+ if(!SY.cfg.url){syMsg('Enter your server address first.');return}
+ if(SY.busy){SY.again=true;return}
+ if(manual!==true&&uiBusy()){syncSoon(4000);return}
+ SY.busy=true;syMsg('Syncing…');
+ try{await spriteDb();
+  for(const k of CARD.keys())if(!PMETA[k])PMETA[k]={t:1};
+  let base=null;try{base=JSON.parse(ls('dexbinder_sync_base')||'null')}catch(e){}
+  if(base&&base.url!==SY.cfg.url)base=null;
+  if(base){const q=await api('/api/rev');if(!q.ok)throw new Error('server error '+q.status);const {rev}=await q.json();
+   if(rev===base.rev&&jeq(docLocal(),base.doc)&&jeq(PMETA,base.pics)){syDone('Up to date');return}}
+  for(let tries=0;;tries++){
+   const rs=await api('/api/state');if(!rs.ok)throw new Error('server error '+rs.status);
+   const R=await rs.json(),Rp=R.pics||{},L=docLocal();let mDoc,mPics;
+   if(!base){
+    const c=!R.rev||!R.doc?'up':!st.b.some(Boolean)?'down':await askChoice('First sync on this device','Your server already has binders, and this device has its own. Which ones should be kept? The other side gets replaced (the server keeps old copies in its history folder).',[['down','⬇ Keep the server\'s binders','pri'],['up','⬆ Keep this device\'s binders'],['','Cancel']]);
+    if(!c){syMsg('Sync cancelled. Nothing was changed.');return}
+    if(c==='down'){mDoc=R.doc;mPics=Object.assign({},Rp)}
+    else{mDoc=L;mPics=Object.assign({},PMETA);const now=Date.now();for(const k in Rp)if(!mPics[k]&&!Rp[k].del)mPics[k]={t:now,del:1}}
+   }else{mDoc=merge3(base.doc,L,R.doc||base.doc);mPics=mergeMeta(PMETA,Rp)}
+   /* pictures this device wins go up first, so other devices never see a missing picture */
+   for(const k in mPics){const m=mPics[k];if(m.del)continue;
+    if(PMETA[k]&&PMETA[k].t===m.t&&CARD.has(k)&&(!Rp[k]||Rp[k].t!==m.t)){const bl=await idbGet('c',k);
+     if(bl){syMsg('Uploading card pictures…');const r=await api('/api/pic?k='+encodeURIComponent(k),{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:bl});if(!r.ok)throw new Error('picture upload failed ('+r.status+')')}}}
+   let picCh=false;SY.applying=true;
+   try{for(const k in mPics){const m=mPics[k];
+     if(m.del){if(CARD.has(k)){await removeCardPic(k);picCh=true}continue}
+     if(!CARD.has(k)||!PMETA[k]||PMETA[k].t!==m.t){syMsg('Downloading card pictures…');const r=await api('/api/pic?k='+encodeURIComponent(k));
+      if(r.ok){const bl=await r.blob();if(bl.size){await setCardPic(k,new Blob([bl],{type:'image/jpeg'}));picCh=true}}}}
+    for(const k of [...CARD.keys()])if(!mPics[k]){await removeCardPic(k);picCh=true}
+    const cur=docLocal();if(!jeq(cur,L))mDoc=merge3(L,cur,mDoc); /* changes made while syncing are kept */
+    if(picCh||!jeq(mDoc,cur)){st=norm(mDoc.st);try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
+     PREF=new Set(Object.keys(mDoc.pref||{}));savePref();refreshView()}
+   }finally{SY.applying=false}
+   PMETA=mPics;savePMeta();
+   const N=docLocal();let rev=R.rev;
+   if(!jeq(N,R.doc)||!jeq(mPics,Rp)){
+    const r=await api('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRev:R.rev,doc:N,pics:mPics})});
+    if(r.status===409&&tries<5){base={url:SY.cfg.url,rev:R.rev,doc:R.doc||N,pics:Rp};continue}
+    if(!r.ok)throw new Error('server error '+r.status);rev=(await r.json()).rev}
+   try{localStorage.setItem('dexbinder_sync_base',JSON.stringify({url:SY.cfg.url,rev,doc:N,pics:mPics}))}catch(e){}
+   syDone('Synced');return}
+ }catch(e){syMsg(e&&e.message==='key'?'The server refused the sync key. Check it below.':'Could not reach the sync server ('+(e&&e.name==='AbortError'?'timed out':(e&&e.message)||'offline')+'). Your changes are kept and will sync later.')}
+ finally{SY.busy=false;if(SY.again){SY.again=false;syncSoon(300)}}}
+function syncSetup(){const U=$('sy-url'),K=$('sy-key'),O=$('sy-on');U.value=SY.cfg.url;K.value=SY.cfg.token;O.checked=!!SY.cfg.on;
+ U.onchange=()=>{let v=U.value.trim().replace(/\/+$/,'');if(v&&!/^https?:\/\//i.test(v))v='http://'+v;U.value=SY.cfg.url=v;saveSyCfg()};
+ K.onchange=()=>{SY.cfg.token=K.value.trim();saveSyCfg()};
+ O.onchange=()=>{SY.cfg.on=O.checked;saveSyCfg();if(SY.cfg.on)syncNow(true);else syMsg('Automatic sync is off.')};
+ $('sy-now').onclick=()=>{U.onchange();K.onchange();syncNow(true)};
+ syMsg(SY.cfg.url?(SY.cfg.on?'Automatic sync is on.':'Automatic sync is off. Tap Sync now to sync once.'):'Not set up yet.');
+ if(!SY.cfg.url&&/^https?:$/.test(location.protocol))fetch('/api/ping').then(r=>r.json()).then(j=>{if(j&&j.app==='dexbinder-sync'&&!SY.cfg.url){U.value=SY.cfg.url=location.origin;saveSyCfg()}}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(300);else if(SY.t){clearTimeout(SY.t);SY.t=0;syncNow()}});
+ setInterval(()=>{if(!document.hidden)syncSoon(0)},30000);
+ syncSoon(800)}
+syncSetup();
 </script></body></html>

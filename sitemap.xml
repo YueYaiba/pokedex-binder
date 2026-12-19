@@ -7,4 +7,8 @@
     <image:image><image:loc>https://pokebinder.org/screenshots/binder-page.png</image:loc></image:image>
     <image:image><image:loc>https://pokebinder.org/screenshots/card-scanner.png</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://pokebinder.org/about/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
 </urlset>

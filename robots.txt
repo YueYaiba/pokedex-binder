@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /android/
+Disallow: /sync-server/
+
+Sitemap: https://pokebinder.org/sitemap.xml

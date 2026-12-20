@@ -524,7 +524,7 @@ html.app .sheet .cell:not(.got):hover img.pk{filter:grayscale(1) brightness(.85)
   <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><div class="dxr"><a class="xl" id="lk-gh" href="https://github.com/YueYaiba/pokedex-binder" target="_blank" rel="noopener" title="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>GitHub</span></a><a class="xl" id="lk-apk" href="https://github.com/YueYaiba/pokedex-binder/releases/latest" target="_blank" rel="noopener" title="Download the Android app (APK)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7.5M9 11.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Android app</span></a><button id="gear">⚙ Settings</button></div></div>
   <div class="dxscreen"><h1>POKÉDEX BINDER</h1><div class="sub" id="m-sum"></div></div>
   <div class="bgrid" id="bgrid"></div>
-  <div class="mfoot"><span class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small><a id="lk-about" href="https://pokebinder.org/about/" style="color:inherit">How to plan a Pokédex binder</a><span id="lk-about-sep"> · </span>Unofficial fan project · not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company</small></div>
+  <div class="mfoot"><span class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small><a id="lk-about" href="https://pokebinder.org/about/" style="color:inherit">How to plan a Pokédex binder</a><span id="lk-about-sep"> · </span><a id="lk-fb" href="https://pokebinder.org/feedback/" style="color:inherit">Send feedback</a><span id="lk-fb-sep"> · </span>Unofficial fan project · not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company</small></div>
  </div>
 </section>
 
@@ -772,7 +772,7 @@ function route(){const p=location.hash.slice(1).split('/');
 addEventListener('hashchange',route);addEventListener('resize',()=>{if(!$('s-bind').hidden&&page<0)renderBinder()});
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('menu'));
 $('gear').onclick=()=>go('settings');
-if(window.AndroidBridge||window.AndroidOcr)['lk-gh','lk-apk','lk-about','lk-about-sep'].forEach(i=>$(i)&&$(i).remove());
+if(window.AndroidBridge||window.AndroidOcr)['lk-gh','lk-apk','lk-about','lk-about-sep','lk-fb','lk-fb-sep'].forEach(i=>$(i)&&$(i).remove());
 
 /* ---------- main menu ---------- */
 function askDelete(i){const b=st.b[i];if(!b)return;

@@ -50,7 +50,7 @@ footer{border-top:1px solid var(--bd);max-width:860px;margin:0 auto;padding:18px
 </div></div></header>
 
 <main>
-<form id="fb" action="https://formsubmit.co/contact@pokebinder.org" method="POST">
+<form id="fb" action="https://api.web3forms.com/submit" method="POST">
 <label for="f-type">What is it about?</label>
 <select id="f-type" name="type">
 <option>Bug or something not working</option>
@@ -65,15 +65,15 @@ footer{border-top:1px solid var(--bd);max-width:860px;margin:0 auto;padding:18px
 <label for="f-email">Your email <small>(optional, only if you'd like a reply)</small></label>
 <input id="f-email" type="email" name="email" autocomplete="email" placeholder="you@example.com">
 
-<div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
-<input type="hidden" name="_subject" value="Pokédex Binder feedback">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
-<input type="hidden" name="_next" value="https://pokebinder.org/feedback/?sent=1">
+<div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></div>
+<input type="hidden" name="access_key" value="57810b08-3c5c-4f38-8a2c-5a2c1047fa69">
+<input type="hidden" name="subject" value="Pokédex Binder feedback">
+<input type="hidden" name="from_name" value="Pokédex Binder website">
+<input type="hidden" name="redirect" value="https://pokebinder.org/feedback/?sent=1">
 
 <div class="act"><button class="btn" type="submit" id="f-send">Send feedback</button><span id="st" role="status" aria-live="polite"></span></div>
 </form>
-<p class="note">Your message is delivered by <a href="https://formsubmit.co" rel="noopener">FormSubmit</a>. Your binders are never sent, and your email is only used to reply to you. Prefer email? Write to <a href="mailto:contact@pokebinder.org">contact@pokebinder.org</a>.</p>
+<p class="note">Your message is delivered by <a href="https://web3forms.com" rel="noopener">Web3Forms</a>. Your binders are never sent, and your email is only used to reply to you. Prefer email? Write to <a href="mailto:contact@pokebinder.org">contact@pokebinder.org</a>.</p>
 </main>
 
 <footer>Pokédex Binder is an unofficial fan project, not affiliated with or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. · <a href="/">Open the app</a> · <a href="/about/">Guide</a> · <a href="https://github.com/YueYaiba/pokedex-binder">Source code on GitHub</a></footer>
@@ -83,14 +83,19 @@ footer{border-top:1px solid var(--bd);max-width:860px;margin:0 auto;padding:18px
 var f=document.getElementById('fb'),b=document.getElementById('f-send'),st=document.getElementById('st');
 function say(t,c){st.textContent=t;st.className=c||''}
 if(/[?&]sent=1/.test(location.search))say('Thanks! Your feedback was sent.','ok');
-// A normal form post: the browser goes to FormSubmit, which emails the message and sends you back here.
 f.addEventListener('submit',function(e){
-  if(f._honey.value){e.preventDefault();return}
-  if(!f.email.value)f.email.disabled=true; // don't send an empty email field
+  if(f.botcheck.checked){e.preventDefault();return}
+  if(!window.fetch)return; // old browsers: normal post, Web3Forms redirects back here
+  e.preventDefault();
+  var fd=new FormData(f);if(!f.email.value)fd.delete('email');fd.delete('redirect');
   b.disabled=true;say('Sending…');
+  var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},20000);
+  fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Accept':'application/json'},body:fd,signal:ac?ac.signal:undefined})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j.success)throw new Error(j.message||'Failed')})})
+  .then(function(){f.reset();say('Thanks! Your feedback was sent.','ok')})
+  .catch(function(){say('Sorry, that didn\u2019t send. Please try again, or email contact@pokebinder.org.','err')})
+  .finally(function(){clearTimeout(tm);b.disabled=false});
 });
-// Coming back with the Back button: make the form usable again.
-window.addEventListener('pageshow',function(){b.disabled=false;f.email.disabled=false;if(st.textContent==='Sending…')say('')});
 })();
 </script>
 </body></html>

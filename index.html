@@ -134,7 +134,7 @@ main:has(#s-bind:not([hidden])){max-width:1400px;padding:4px}
 .dexshell .dxh .lens{width:64px;height:64px}
 .dxr{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .xl{display:inline-flex;align-items:center;gap:5px;font:600 13px/1 system-ui,sans-serif;color:#fff;text-decoration:none;background:#7a1313;border:1px solid #4a0a0a;border-radius:8px;padding:6px 9px;min-height:32px}
-.xl:hover{border-color:#fff}.xl svg{width:17px;height:17px;flex:none}
+.xl:hover{border-color:#fff}.xl svg{width:17px;height:17px;flex:none}.xl.fb{background:#fff;color:#b01c1c;border-color:#4a0a0a}
 @media(max-width:420px){.xl span{display:none}.xl{padding:6px 8px}}
 .dexshell #gear{background:#7a1313;color:#fff;border-color:#4a0a0a}
 .dxscreen{position:relative;overflow:hidden;background:#cfe6c1;border:3px solid #3a3a3a;border-radius:8px;padding:16px 12px;margin-bottom:12px;text-align:center;color:#10301a;font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:inset 0 0 18px rgba(0,0,0,.3)}
@@ -521,10 +521,10 @@ html.app .sheet .cell:not(.got):hover img.pk{filter:grayscale(1) brightness(.85)
 
 <section id="s-menu">
  <div class="dexshell">
-  <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><div class="dxr"><a class="xl" id="lk-gh" href="https://github.com/YueYaiba/pokedex-binder" target="_blank" rel="noopener" title="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>GitHub</span></a><a class="xl" id="lk-apk" href="https://github.com/YueYaiba/pokedex-binder/releases/latest" target="_blank" rel="noopener" title="Download the Android app (APK)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7.5M9 11.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Android app</span></a><button id="gear">⚙ Settings</button></div></div>
+  <div class="dxh"><span class="lens"></span><i class="l r"></i><i class="l y"></i><i class="l g"></i><div class="dxr"><a class="xl" id="lk-gh" href="https://github.com/YueYaiba/pokedex-binder" target="_blank" rel="noopener" title="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>GitHub</span></a><a class="xl" id="lk-apk" href="https://github.com/YueYaiba/pokedex-binder/releases/latest" target="_blank" rel="noopener" title="Download the Android app (APK)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7.5M9 11.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Android app</span></a><a class="xl fb" id="lk-fb" href="https://pokebinder.org/feedback/" title="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Feedback</span></a><button id="gear">⚙ Settings</button></div></div>
   <div class="dxscreen"><h1>POKÉDEX BINDER</h1><div class="sub" id="m-sum"></div></div>
   <div class="bgrid" id="bgrid"></div>
-  <div class="mfoot"><span class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small><a id="lk-about" href="https://pokebinder.org/about/" style="color:inherit">How to plan a Pokédex binder</a><span id="lk-about-sep"> · </span><a id="lk-fb" href="https://pokebinder.org/feedback/" style="color:inherit">Send feedback</a><span id="lk-fb-sep"> · </span>Unofficial fan project · not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company</small></div>
+  <div class="mfoot"><span class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small><a id="lk-about" href="https://pokebinder.org/about/" style="color:inherit">How to plan a Pokédex binder</a><span id="lk-about-sep"> · </span>Unofficial fan project · not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company</small></div>
  </div>
 </section>
 
@@ -772,7 +772,7 @@ function route(){const p=location.hash.slice(1).split('/');
 addEventListener('hashchange',route);addEventListener('resize',()=>{if(!$('s-bind').hidden&&page<0)renderBinder()});
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('menu'));
 $('gear').onclick=()=>go('settings');
-if(window.AndroidBridge||window.AndroidOcr)['lk-gh','lk-apk','lk-about','lk-about-sep','lk-fb','lk-fb-sep'].forEach(i=>$(i)&&$(i).remove());
+if(window.AndroidBridge||window.AndroidOcr)['lk-gh','lk-apk','lk-about','lk-about-sep','lk-fb'].forEach(i=>$(i)&&$(i).remove());
 
 /* ---------- main menu ---------- */
 function askDelete(i){const b=st.b[i];if(!b)return;

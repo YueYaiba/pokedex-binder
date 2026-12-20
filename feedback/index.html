@@ -90,11 +90,16 @@ f.addEventListener('submit',function(e){
   var d={};new FormData(f).forEach(function(v,k){d[k]=v});
   if(!d.email)delete d.email;
   b.disabled=true;say('Sending…');
-  fetch('https://formsubmit.co/ajax/contact@pokebinder.org',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
-  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||'Failed');})})
-  .then(function(){f.reset();say('Thanks! Your feedback was sent.','ok')})
-  .catch(function(){say('Sorry, that didn\u2019t send. Please try again, or email contact@pokebinder.org.','err')})
-  .finally(function(){b.disabled=false});
+  // If FormSubmit doesn't answer in time, fall back to a normal form post:
+  // the browser goes to FormSubmit's own page, which then returns here.
+  var ac=window.AbortController?new AbortController():null,done=false;
+  var tm=setTimeout(function(){if(done)return;done=true;if(ac)ac.abort();say('Still sending, opening the backup sender…');f.submit()},12000);
+  fetch('https://formsubmit.co/ajax/contact@pokebinder.org',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d),signal:ac?ac.signal:undefined})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||String(j.success)==='false'){var e=new Error(j.message||'Failed');e.msg=j.message;throw e}})})
+  .then(function(){if(done)return;done=true;clearTimeout(tm);f.reset();b.disabled=false;say('Thanks! Your feedback was sent.','ok')})
+  .catch(function(e){if(done)return;done=true;clearTimeout(tm);b.disabled=false;
+    if(e&&e.msg&&/activat/i.test(e.msg))say('This form is waiting to be activated. Please try again soon, or email contact@pokebinder.org.','err');
+    else say('Sorry, that didn\u2019t send. Please try again, or email contact@pokebinder.org.','err')});
 });
 })();
 </script>
